@@ -6,7 +6,7 @@ editor on https://editor.formcentric.com directly from TYPO3.
 
 ## Features
 
-- Content element *Formcentric Connect Form* with a selector: search, folder, state and sort filters,
+- Content element *Formcentric Form* with a selector: search, folder, state and sort filters,
   detail card with state, language, dates, editor and embed ID.
 - *Edit in Formcentric* opens the form in the Formcentric editor.
 - Page module preview with form name and publication state.
@@ -48,7 +48,7 @@ TYPO3 HTTP settings including `[HTTP][proxy]`.
 
 ## Usage
 
-Add *Formcentric Connect Form* to a page, pick a form in the selector and save. Published forms are
+Add *Formcentric Form* to a page, pick a form in the selector and save. Published forms are
 rendered in the frontend. Unpublished forms show a notice to logged-in backend users and nothing to
 visitors.
 

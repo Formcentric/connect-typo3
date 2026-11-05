@@ -4,16 +4,16 @@
         <header/>
         <body>
             <trans-unit id="ctype.formcentric_connect_form" resname="ctype.formcentric_connect_form">
-                <source>Formcentric Connect Form</source>
-                <target>Formcentric Connect Formular</target>
+                <source>Formcentric Form</source>
+                <target>Formcentric Formular</target>
             </trans-unit>
             <trans-unit id="ctype.formcentric_connect_form.description" resname="ctype.formcentric_connect_form.description">
                 <source>Embeds a form from Formcentric Cloud.</source>
                 <target>Bindet ein Formular aus Formcentric Cloud ein.</target>
             </trans-unit>
             <trans-unit id="tt_content.tx_formcentricconnect_form_id" resname="tt_content.tx_formcentricconnect_form_id">
-                <source>Formcentric Connect Form</source>
-                <target>Formcentric Connect Formular</target>
+                <source>Formcentric Form</source>
+                <target>Formcentric Formular</target>
             </trans-unit>
             <trans-unit id="wizard.group.forms" resname="wizard.group.forms">
                 <source>Forms</source>
