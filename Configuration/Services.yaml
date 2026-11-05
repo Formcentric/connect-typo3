@@ -1,0 +1,27 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Formcentric\Connect\:
+    resource: '../Classes/*'
+
+  # Instantiated by TYPO3 via GeneralUtility::makeInstance(), therefore public.
+  Formcentric\Connect\Backend\Controller\FormsAjaxController:
+    public: true
+  Formcentric\Connect\Backend\FormEngine\FormSelectorElement:
+    public: true
+  Formcentric\Connect\Frontend\DataProcessing\FormcentricFormProcessor:
+    public: true
+  Formcentric\Connect\Preview\FormPreviewRenderer:
+    public: true
+
+  cache.formcentric_connect:
+    class: TYPO3\CMS\Core\Cache\Frontend\FrontendInterface
+    factory: ['@TYPO3\CMS\Core\Cache\CacheManager', 'getCache']
+    arguments: ['formcentric_connect']
+
+  Formcentric\Connect\Api\TokenProvider:
+    arguments:
+      $cache: '@cache.formcentric_connect'

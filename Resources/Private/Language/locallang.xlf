@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="EXT:formcentric_connect/Resources/Private/Language/locallang.xlf" date="2026-11-05T00:00:00Z" product-name="formcentric_connect">
+        <header/>
+        <body>
+            <trans-unit id="selector.search" resname="selector.search">
+                <source>Search</source>
+            </trans-unit>
+            <trans-unit id="selector.allFolders" resname="selector.allFolders">
+                <source>All folders</source>
+            </trans-unit>
+            <trans-unit id="selector.publishedOnly" resname="selector.publishedOnly">
+                <source>Published forms</source>
+            </trans-unit>
+            <trans-unit id="selector.unpublishedOnly" resname="selector.unpublishedOnly">
+                <source>Unpublished forms</source>
+            </trans-unit>
+            <trans-unit id="selector.allForms" resname="selector.allForms">
+                <source>All forms</source>
+            </trans-unit>
+            <trans-unit id="selector.sortChanged" resname="selector.sortChanged">
+                <source>Last modified</source>
+            </trans-unit>
+            <trans-unit id="selector.sortNameAsc" resname="selector.sortNameAsc">
+                <source>Name (A-Z)</source>
+            </trans-unit>
+            <trans-unit id="selector.sortNameDesc" resname="selector.sortNameDesc">
+                <source>Name (Z-A)</source>
+            </trans-unit>
+            <trans-unit id="selector.select" resname="selector.select">
+                <source>Select</source>
+            </trans-unit>
+            <trans-unit id="selector.remove" resname="selector.remove">
+                <source>Remove</source>
+            </trans-unit>
+            <trans-unit id="selector.openInFormcentric" resname="selector.openInFormcentric">
+                <source>Edit in Formcentric</source>
+            </trans-unit>
+            <trans-unit id="selector.browseAll" resname="selector.browseAll">
+                <source>Browse all forms</source>
+            </trans-unit>
+            <trans-unit id="selector.noForms" resname="selector.noForms">
+                <source>No forms found.</source>
+            </trans-unit>
+            <trans-unit id="selector.loadMore" resname="selector.loadMore">
+                <source>Load more</source>
+            </trans-unit>
+            <trans-unit id="selector.error" resname="selector.error">
+                <source>Formcentric Cloud could not be reached.</source>
+            </trans-unit>
+            <trans-unit id="selector.notFound" resname="selector.notFound">
+                <source>The selected form no longer exists in Formcentric.</source>
+            </trans-unit>
+            <trans-unit id="selector.notConfigured" resname="selector.notConfigured">
+                <source>Formcentric Connect is not configured for this site. Please enter the API credentials in the site settings or the extension configuration.</source>
+            </trans-unit>
+            <trans-unit id="selector.noneSelected" resname="selector.noneSelected">
+                <source>No form selected.</source>
+            </trans-unit>
+            <trans-unit id="selector.resultCount" resname="selector.resultCount">
+                <source>%d forms</source>
+            </trans-unit>
+            <trans-unit id="label.status" resname="label.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="label.formLanguage" resname="label.formLanguage">
+                <source>Language</source>
+            </trans-unit>
+            <trans-unit id="label.created" resname="label.created">
+                <source>Created</source>
+            </trans-unit>
+            <trans-unit id="label.lastChange" resname="label.lastChange">
+                <source>Changed</source>
+            </trans-unit>
+            <trans-unit id="label.lastEditor" resname="label.lastEditor">
+                <source>Editor</source>
+            </trans-unit>
+            <trans-unit id="label.folder" resname="label.folder">
+                <source>Folder</source>
+            </trans-unit>
+            <trans-unit id="label.embedId" resname="label.embedId">
+                <source>Embed ID</source>
+            </trans-unit>
+            <trans-unit id="state.published" resname="state.published">
+                <source>Published</source>
+            </trans-unit>
+            <trans-unit id="state.unpublished.changes" resname="state.unpublished.changes">
+                <source>Unpublished changes</source>
+            </trans-unit>
+            <trans-unit id="state.checked.out" resname="state.checked.out">
+                <source>Being edited</source>
+            </trans-unit>
+            <trans-unit id="state.draft" resname="state.draft">
+                <source>Draft</source>
+            </trans-unit>
+            <trans-unit id="state.trashed" resname="state.trashed">
+                <source>Deleted</source>
+            </trans-unit>
+            <trans-unit id="state.archived" resname="state.archived">
+                <source>Archived</source>
+            </trans-unit>
+            <trans-unit id="state.unknown" resname="state.unknown">
+                <source>Unknown</source>
+            </trans-unit>
+            <trans-unit id="preview.noForm" resname="preview.noForm">
+                <source>No form selected.</source>
+            </trans-unit>
+            <trans-unit id="preview.unavailable" resname="preview.unavailable">
+                <source>Form details could not be loaded from Formcentric Cloud.</source>
+            </trans-unit>
+            <trans-unit id="notice.unpublished.title" resname="notice.unpublished.title">
+                <source>This form has not been published yet.</source>
+            </trans-unit>
+            <trans-unit id="notice.unpublished.text" resname="notice.unpublished.text">
+                <source>Please publish the form in Formcentric so it can be displayed here.</source>
+            </trans-unit>
+            <trans-unit id="notice.openInFormcentric" resname="notice.openInFormcentric">
+                <source>Open in Formcentric</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

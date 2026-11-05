@@ -1,0 +1,6 @@
+# cat=basic; type=string; label=API Client ID: Used when the site has no own Formcentric settings.
+clientId =
+# cat=basic; type=string; label=API Client Secret: Used when the site has no own Formcentric settings.
+clientSecret =
+# cat=basic; type=string; label=Host override: Optional, e.g. formcentric.dev. Derived from the client ID when empty.
+host =

@@ -1,0 +1,6 @@
+tt_content.formcentric_connect_form =< lib.contentElement
+tt_content.formcentric_connect_form {
+    templateName = FormcentricForm
+    templateRootPaths.100 = EXT:formcentric_connect/Resources/Private/Templates/ContentElements/
+    dataProcessing.10 = Formcentric\Connect\Frontend\DataProcessing\FormcentricFormProcessor
+}

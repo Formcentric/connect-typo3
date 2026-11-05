@@ -1,0 +1,10 @@
+mod.wizards.newContentElement.wizardItems.forms {
+    header = LLL:EXT:formcentric_connect/Resources/Private/Language/locallang_db.xlf:wizard.group.forms
+    elements.formcentric_connect_form {
+        iconIdentifier = formcentric-connect-form
+        title = LLL:EXT:formcentric_connect/Resources/Private/Language/locallang_db.xlf:ctype.formcentric_connect_form
+        description = LLL:EXT:formcentric_connect/Resources/Private/Language/locallang_db.xlf:ctype.formcentric_connect_form.description
+        tt_content_defValues.CType = formcentric_connect_form
+    }
+    show := addToList(formcentric_connect_form)
+}

@@ -1,0 +1,25 @@
+categories:
+  formcentric:
+    label: Formcentric
+  formcentric.connect:
+    label: Formcentric Connect
+    parent: formcentric
+
+settings:
+  formcentric.connect.clientId:
+    label: API Client ID
+    description: 'The Formcentric environment (formcentric.dev / .show / .com) is derived from this value.'
+    category: formcentric.connect
+    type: string
+    default: ''
+  formcentric.connect.clientSecret:
+    label: API Client Secret
+    category: formcentric.connect
+    type: string
+    default: ''
+  formcentric.connect.host:
+    label: Host override
+    description: 'Optional. Leave empty to derive the host from the client ID.'
+    category: formcentric.connect
+    type: string
+    default: ''

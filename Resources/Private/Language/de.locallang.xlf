@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="EXT:formcentric_connect/Resources/Private/Language/locallang.xlf" date="2026-11-05T00:00:00Z" product-name="formcentric_connect">
+        <header/>
+        <body>
+            <trans-unit id="selector.search" resname="selector.search">
+                <source>Search</source>
+                <target>Suche</target>
+            </trans-unit>
+            <trans-unit id="selector.allFolders" resname="selector.allFolders">
+                <source>All folders</source>
+                <target>Alle Ordner</target>
+            </trans-unit>
+            <trans-unit id="selector.publishedOnly" resname="selector.publishedOnly">
+                <source>Published forms</source>
+                <target>Veröffentlichte Formulare</target>
+            </trans-unit>
+            <trans-unit id="selector.unpublishedOnly" resname="selector.unpublishedOnly">
+                <source>Unpublished forms</source>
+                <target>Unveröffentlichte Formulare</target>
+            </trans-unit>
+            <trans-unit id="selector.allForms" resname="selector.allForms">
+                <source>All forms</source>
+                <target>Alle Formulare</target>
+            </trans-unit>
+            <trans-unit id="selector.sortChanged" resname="selector.sortChanged">
+                <source>Last modified</source>
+                <target>Letzte Änderung</target>
+            </trans-unit>
+            <trans-unit id="selector.sortNameAsc" resname="selector.sortNameAsc">
+                <source>Name (A-Z)</source>
+                <target>Name, aufsteigend</target>
+            </trans-unit>
+            <trans-unit id="selector.sortNameDesc" resname="selector.sortNameDesc">
+                <source>Name (Z-A)</source>
+                <target>Name, absteigend</target>
+            </trans-unit>
+            <trans-unit id="selector.select" resname="selector.select">
+                <source>Select</source>
+                <target>Auswählen</target>
+            </trans-unit>
+            <trans-unit id="selector.remove" resname="selector.remove">
+                <source>Remove</source>
+                <target>Entfernen</target>
+            </trans-unit>
+            <trans-unit id="selector.openInFormcentric" resname="selector.openInFormcentric">
+                <source>Edit in Formcentric</source>
+                <target>In Formcentric bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="selector.browseAll" resname="selector.browseAll">
+                <source>Browse all forms</source>
+                <target>Formularübersicht öffnen</target>
+            </trans-unit>
+            <trans-unit id="selector.noForms" resname="selector.noForms">
+                <source>No forms found.</source>
+                <target>Keine Formulare gefunden.</target>
+            </trans-unit>
+            <trans-unit id="selector.loadMore" resname="selector.loadMore">
+                <source>Load more</source>
+                <target>Mehr laden</target>
+            </trans-unit>
+            <trans-unit id="selector.error" resname="selector.error">
+                <source>Formcentric Cloud could not be reached.</source>
+                <target>Formcentric Cloud ist nicht erreichbar.</target>
+            </trans-unit>
+            <trans-unit id="selector.notFound" resname="selector.notFound">
+                <source>The selected form no longer exists in Formcentric.</source>
+                <target>Das ausgewählte Formular existiert in Formcentric nicht mehr.</target>
+            </trans-unit>
+            <trans-unit id="selector.notConfigured" resname="selector.notConfigured">
+                <source>Formcentric Connect is not configured for this site. Please enter the API credentials in the site settings or the extension configuration.</source>
+                <target>Formcentric Connect ist für diese Site nicht konfiguriert. Bitte die API-Zugangsdaten in den Site-Einstellungen oder der Extension-Konfiguration hinterlegen.</target>
+            </trans-unit>
+            <trans-unit id="selector.noneSelected" resname="selector.noneSelected">
+                <source>No form selected.</source>
+                <target>Kein Formular ausgewählt.</target>
+            </trans-unit>
+            <trans-unit id="selector.resultCount" resname="selector.resultCount">
+                <source>%d forms</source>
+                <target>%d Formulare</target>
+            </trans-unit>
+            <trans-unit id="label.status" resname="label.status">
+                <source>Status</source>
+                <target>Status</target>
+            </trans-unit>
+            <trans-unit id="label.formLanguage" resname="label.formLanguage">
+                <source>Language</source>
+                <target>Sprache</target>
+            </trans-unit>
+            <trans-unit id="label.created" resname="label.created">
+                <source>Created</source>
+                <target>Erstellt</target>
+            </trans-unit>
+            <trans-unit id="label.lastChange" resname="label.lastChange">
+                <source>Changed</source>
+                <target>Geändert</target>
+            </trans-unit>
+            <trans-unit id="label.lastEditor" resname="label.lastEditor">
+                <source>Editor</source>
+                <target>Bearbeiter</target>
+            </trans-unit>
+            <trans-unit id="label.folder" resname="label.folder">
+                <source>Folder</source>
+                <target>Ordner</target>
+            </trans-unit>
+            <trans-unit id="label.embedId" resname="label.embedId">
+                <source>Embed ID</source>
+                <target>Embed-ID</target>
+            </trans-unit>
+            <trans-unit id="state.published" resname="state.published">
+                <source>Published</source>
+                <target>Veröffentlicht</target>
+            </trans-unit>
+            <trans-unit id="state.unpublished.changes" resname="state.unpublished.changes">
+                <source>Unpublished changes</source>
+                <target>Unveröffentlichte Änderungen</target>
+            </trans-unit>
+            <trans-unit id="state.checked.out" resname="state.checked.out">
+                <source>Being edited</source>
+                <target>In Bearbeitung</target>
+            </trans-unit>
+            <trans-unit id="state.draft" resname="state.draft">
+                <source>Draft</source>
+                <target>Entwurf</target>
+            </trans-unit>
+            <trans-unit id="state.trashed" resname="state.trashed">
+                <source>Deleted</source>
+                <target>Gelöscht</target>
+            </trans-unit>
+            <trans-unit id="state.archived" resname="state.archived">
+                <source>Archived</source>
+                <target>Archiviert</target>
+            </trans-unit>
+            <trans-unit id="state.unknown" resname="state.unknown">
+                <source>Unknown</source>
+                <target>Unbekannt</target>
+            </trans-unit>
+            <trans-unit id="preview.noForm" resname="preview.noForm">
+                <source>No form selected.</source>
+                <target>Kein Formular ausgewählt.</target>
+            </trans-unit>
+            <trans-unit id="preview.unavailable" resname="preview.unavailable">
+                <source>Form details could not be loaded from Formcentric Cloud.</source>
+                <target>Die Formulardetails konnten nicht aus Formcentric Cloud geladen werden.</target>
+            </trans-unit>
+            <trans-unit id="notice.unpublished.title" resname="notice.unpublished.title">
+                <source>This form has not been published yet.</source>
+                <target>Dieses Formular ist noch nicht veröffentlicht.</target>
+            </trans-unit>
+            <trans-unit id="notice.unpublished.text" resname="notice.unpublished.text">
+                <source>Please publish the form in Formcentric so it can be displayed here.</source>
+                <target>Bitte veröffentlichen Sie das Formular in Formcentric, damit es hier angezeigt werden kann.</target>
+            </trans-unit>
+            <trans-unit id="notice.openInFormcentric" resname="notice.openInFormcentric">
+                <source>Open in Formcentric</source>
+                <target>In Formcentric öffnen</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

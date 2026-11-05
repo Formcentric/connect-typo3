@@ -1,0 +1,262 @@
+/**
+ * Backend UI of the Formcentric form selector: search, filter and pick a form, show its details.
+ */
+import DocumentService from '@typo3/core/document-service.js';
+import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
+
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[char]));
+
+const STATE_BADGES = {
+  'state.published': 'badge-success',
+  'state.unpublished.changes': 'badge-warning',
+  'state.checked.out': 'badge-info',
+  'state.draft': 'badge-secondary',
+  'state.trashed': 'badge-danger',
+  'state.archived': 'badge-secondary',
+};
+
+class FormSelector {
+  constructor(root) {
+    this.root = root;
+    this.labels = JSON.parse(root.dataset.labels || '{}');
+    this.pageId = root.dataset.pageId || '0';
+    this.editorUrl = root.dataset.editorUrl || '';
+    this.inputs = {
+      formId: root.querySelector('.t3js-formcentric-form-id'),
+      embedId: root.querySelector('.t3js-formcentric-embed-id'),
+      name: root.querySelector('.t3js-formcentric-form-name'),
+    };
+    this.selectedContainer = root.querySelector('.t3js-formcentric-selected');
+    this.browserContainer = root.querySelector('.t3js-formcentric-browser');
+    this.filter = { search: '', folder: '', published: 'true', sort: 'changed:desc' };
+    this.page = 0;
+    this.hasNext = false;
+    this.items = [];
+    this.searchTimer = null;
+
+    if (!this.browserContainer) {
+      return;
+    }
+    this.renderBrowser();
+    this.loadSelected();
+    this.loadFolders();
+    this.loadForms(true);
+  }
+
+  t(key, ...args) {
+    let label = this.labels[key] ?? key;
+    args.forEach((arg) => { label = label.replace('%d', arg); });
+    return label;
+  }
+
+  async request(route, params = {}) {
+    const url = new URL(TYPO3.settings.ajaxUrls[route], window.location.origin);
+    url.searchParams.set('pageId', this.pageId);
+    Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+    const response = await new AjaxRequest(url.toString()).get();
+    return response.resolve();
+  }
+
+  async errorDetail(error) {
+    try {
+      const body = await error.response.json();
+      return body.error ?? '';
+    } catch (ignored) {
+      return '';
+    }
+  }
+
+  renderBrowser() {
+    this.browserContainer.innerHTML = `
+      <div class="formcentric-connect-selector__toolbar">
+        <input type="search" class="form-control form-control-sm t3js-fc-search" placeholder="${escapeHtml(this.t('selector.search'))}">
+        <select class="form-select form-select-sm t3js-fc-folder">
+          <option value="">${escapeHtml(this.t('selector.allFolders'))}</option>
+        </select>
+        <select class="form-select form-select-sm t3js-fc-published">
+          <option value="true">${escapeHtml(this.t('selector.publishedOnly'))}</option>
+          <option value="false">${escapeHtml(this.t('selector.unpublishedOnly'))}</option>
+          <option value="">${escapeHtml(this.t('selector.allForms'))}</option>
+        </select>
+        <select class="form-select form-select-sm t3js-fc-sort">
+          <option value="changed:desc">${escapeHtml(this.t('selector.sortChanged'))}</option>
+          <option value="form_name:asc">${escapeHtml(this.t('selector.sortNameAsc'))}</option>
+          <option value="form_name:desc">${escapeHtml(this.t('selector.sortNameDesc'))}</option>
+        </select>
+      </div>
+      <div class="formcentric-connect-selector__list t3js-fc-list"></div>
+      <div class="formcentric-connect-selector__footer">
+        <span class="t3js-fc-count"></span>
+        <span>
+          <button type="button" class="btn btn-default btn-sm t3js-fc-more" hidden>${escapeHtml(this.t('selector.loadMore'))}</button>
+          <a class="btn btn-link btn-sm" href="${escapeHtml(this.editorUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(this.t('selector.browseAll'))}</a>
+        </span>
+      </div>`;
+
+    this.list = this.browserContainer.querySelector('.t3js-fc-list');
+    this.count = this.browserContainer.querySelector('.t3js-fc-count');
+    this.moreButton = this.browserContainer.querySelector('.t3js-fc-more');
+
+    this.browserContainer.querySelector('.t3js-fc-search').addEventListener('input', (event) => {
+      window.clearTimeout(this.searchTimer);
+      this.searchTimer = window.setTimeout(() => {
+        this.filter.search = event.target.value.trim();
+        this.loadForms(true);
+      }, 300);
+    });
+    ['folder', 'published', 'sort'].forEach((name) => {
+      this.browserContainer.querySelector(`.t3js-fc-${name}`).addEventListener('change', (event) => {
+        this.filter[name] = event.target.value;
+        this.loadForms(true);
+      });
+    });
+    this.moreButton.addEventListener('click', () => this.loadForms(false));
+  }
+
+  async loadFolders() {
+    try {
+      const data = await this.request('formcentric_connect_folders');
+      const select = this.browserContainer.querySelector('.t3js-fc-folder');
+      data.content.forEach((folder) => {
+        const option = document.createElement('option');
+        option.value = folder.id;
+        option.textContent = folder.name;
+        select.appendChild(option);
+      });
+    } catch (error) {
+      // Folder filter stays limited to "all folders".
+    }
+  }
+
+  async loadForms(reset) {
+    if (reset) {
+      this.page = 0;
+      this.items = [];
+      this.list.innerHTML = `<div class="formcentric-connect-selector__message">…</div>`;
+    }
+    try {
+      const data = await this.request('formcentric_connect_forms', { ...this.filter, page: this.page });
+      this.items = this.items.concat(data.content);
+      this.hasNext = data.hasNext;
+      this.page += 1;
+      this.count.textContent = this.t('selector.resultCount', data.totalElements);
+      this.renderList();
+    } catch (error) {
+      const detail = await this.errorDetail(error);
+      this.list.innerHTML = `<div class="formcentric-connect-selector__message text-danger">${escapeHtml(this.t('selector.error'))}${detail ? `<br><small>${escapeHtml(detail)}</small>` : ''}</div>`;
+      this.moreButton.hidden = true;
+    }
+  }
+
+  renderList() {
+    if (this.items.length === 0) {
+      this.list.innerHTML = `<div class="formcentric-connect-selector__message">${escapeHtml(this.t('selector.noForms'))}</div>`;
+      this.moreButton.hidden = true;
+      return;
+    }
+    const current = this.inputs.formId.value;
+    this.list.innerHTML = this.items.map((form) => `
+      <div class="formcentric-connect-selector__item${form.formId === current ? ' formcentric-connect-selector__item--active' : ''}" data-form-id="${escapeHtml(form.formId)}">
+        <div class="formcentric-connect-selector__item-main">
+          <div class="formcentric-connect-selector__item-name">${escapeHtml(form.name)}</div>
+          <div class="formcentric-connect-selector__item-meta">
+            ${this.badge(form)} ${escapeHtml(form.languageLabel)} · ${escapeHtml(form.changed)}${form.folderName ? ' · ' + escapeHtml(form.folderName) : ''}
+          </div>
+        </div>
+        <button type="button" class="btn btn-default btn-sm t3js-fc-select">${escapeHtml(this.t('selector.select'))}</button>
+      </div>`).join('');
+    this.moreButton.hidden = !this.hasNext;
+
+    this.list.querySelectorAll('.t3js-fc-select').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        const formId = event.target.closest('[data-form-id]').dataset.formId;
+        const form = this.items.find((item) => item.formId === formId);
+        if (form) {
+          this.select(form);
+        }
+      });
+    });
+  }
+
+  badge(form) {
+    const badgeClass = STATE_BADGES[form.state] ?? 'badge-secondary';
+    return `<span class="badge ${badgeClass}">${escapeHtml(form.stateLabel)}</span>`;
+  }
+
+  select(form) {
+    this.setValue(form.formId, form.embedId, form.name);
+    this.renderSelected(form);
+    this.renderList();
+  }
+
+  remove() {
+    this.setValue('', '', '');
+    this.renderSelected(null);
+    this.renderList();
+  }
+
+  setValue(formId, embedId, name) {
+    this.inputs.formId.value = formId;
+    this.inputs.embedId.value = embedId;
+    this.inputs.name.value = name;
+    this.inputs.formId.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  async loadSelected() {
+    const formId = this.inputs.formId.value;
+    if (formId === '') {
+      this.renderSelected(null);
+      return;
+    }
+    try {
+      const form = await this.request('formcentric_connect_form', { formId });
+      this.renderSelected(form);
+    } catch (error) {
+      const message = error?.response?.status === 404 ? this.t('selector.notFound') : this.t('selector.error');
+      this.renderSelected({ formId, name: this.inputs.name.value, error: message });
+    }
+  }
+
+  renderSelected(form) {
+    if (form === null) {
+      this.selectedContainer.innerHTML = `<span class="text-body-secondary">${escapeHtml(this.t('selector.noneSelected'))}</span>`;
+      return;
+    }
+    const rows = form.error ? '' : [
+      ['label.status', this.badge(form)],
+      ['label.formLanguage', escapeHtml(form.languageLabel)],
+      ['label.created', escapeHtml(form.created)],
+      ['label.lastChange', escapeHtml(form.changed)],
+      ['label.lastEditor', escapeHtml(form.editorName)],
+      form.folderName ? ['label.folder', escapeHtml(form.folderName)] : null,
+      ['label.embedId', `<span class="formcentric-connect-selector__mono">${escapeHtml(form.embedId)}</span>`],
+    ].filter(Boolean).map(([key, value]) => `<dt>${escapeHtml(this.t(key))}:</dt><dd>${value}</dd>`).join('');
+
+    const editorUrl = form.editorUrl ?? `${this.editorUrl}forms/all/${encodeURIComponent(form.formId)}/create`;
+    this.selectedContainer.innerHTML = `
+      <div class="formcentric-connect-selector__card-header">
+        <h4 class="formcentric-connect-selector__card-title">${escapeHtml(form.name)}</h4>
+      </div>
+      ${form.error ? `<p class="text-danger">${escapeHtml(form.error)}</p>` : `<dl class="formcentric-connect-selector__details">${rows}</dl>`}
+      <div class="formcentric-connect-selector__actions">
+        <a class="btn btn-default btn-sm" href="${escapeHtml(editorUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(this.t('selector.openInFormcentric'))}</a>
+        <button type="button" class="btn btn-default btn-sm t3js-fc-remove">${escapeHtml(this.t('selector.remove'))}</button>
+      </div>`;
+    this.selectedContainer.querySelector('.t3js-fc-remove').addEventListener('click', () => this.remove());
+  }
+}
+
+const initialize = () => {
+  document.querySelectorAll('.formcentric-connect-selector').forEach((element) => {
+    if (element.dataset.initialized !== '1') {
+      element.dataset.initialized = '1';
+      new FormSelector(element);
+    }
+  });
+};
+
+DocumentService.ready().then(initialize);
+
+export default { initialize };

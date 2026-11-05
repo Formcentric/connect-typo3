@@ -1,0 +1,65 @@
+# Formcentric Connect
+
+Integrates Formcentric Cloud forms into TYPO3 13 LTS. Editors pick a form in a content element,
+the frontend embeds it via the Formcentric script, and the form can be opened in the Formcentric
+editor on https://editor.formcentric.com directly from TYPO3.
+
+## Features
+
+- Content element *Formcentric Connect Form* with a selector: search, folder, state and sort filters,
+  detail card with state, language, dates, editor and embed ID.
+- *Edit in Formcentric* opens the form in the Formcentric editor.
+- Page module preview with form name and publication state.
+- Frontend embed through the Formcentric script, registered once per page.
+- Credentials per site through site settings, or globally through the extension configuration.
+- English and German backend texts.
+
+## Requirements
+
+- TYPO3 13.4 LTS
+- PHP 8.2 or later with the `intl` extension
+- Fluid Styled Content
+- A Formcentric Cloud tenant with API credentials
+
+## Installation
+
+```
+composer require formcentric/connect-typo3
+```
+
+Then:
+
+1. Add the site set **Formcentric Connect** to your site (*Site Management → Sites*, tab *Sets*).
+2. Enter the API client ID and secret under *Site Management → Settings*, category
+   *Formcentric Connect*, or under *Admin Tools → Settings → Extension Configuration*.
+3. Register your website domain as allowed domain in Formcentric Cloud.
+4. Allow the content element in your backend layouts.
+
+## Configuration
+
+| Site setting                       | Extension configuration | Description                                                                              |
+|------------------------------------|-------------------------|------------------------------------------------------------------------------------------|
+| `formcentric.connect.clientId`     | `clientId`              | API client ID. The environment (`formcentric.dev` / `.show` / `.com`) is derived from it. |
+| `formcentric.connect.clientSecret` | `clientSecret`          | API client secret.                                                                       |
+| `formcentric.connect.host`         | `host`                  | Optional host override.                                                                  |
+
+Site settings take precedence over the extension configuration. Outbound requests use the global
+TYPO3 HTTP settings including `[HTTP][proxy]`.
+
+## Usage
+
+Add *Formcentric Connect Form* to a page, pick a form in the selector and save. Published forms are
+rendered in the frontend. Unpublished forms show a notice to logged-in backend users and nothing to
+visitors.
+
+## Troubleshooting
+
+- **"Formcentric Connect is not configured for this site"**: no credentials found for the site.
+- **"Formcentric Cloud could not be reached"**: the API returned an error, the detail line names
+  the cause. It is also logged as a warning.
+- **The frontend shows "Ups?!"**: the website domain is not registered as allowed domain in
+  Formcentric Cloud.
+
+## Support
+
+https://www.formcentric.com

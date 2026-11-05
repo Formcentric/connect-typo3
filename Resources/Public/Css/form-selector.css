@@ -1,0 +1,117 @@
+.formcentric-connect-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.formcentric-connect-selector__selected {
+    border: 1px solid var(--typo3-component-border-color, #c0c0c0);
+    border-radius: var(--typo3-component-border-radius, 4px);
+    padding: 12px;
+}
+
+.formcentric-connect-selector__selected:empty {
+    display: none;
+}
+
+.formcentric-connect-selector__card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.formcentric-connect-selector__card-title {
+    margin: 0;
+    font-size: 1.1em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.formcentric-connect-selector__details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 16px;
+    margin: 0 0 8px;
+}
+
+.formcentric-connect-selector__details dt {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.formcentric-connect-selector__details dd {
+    margin: 0;
+}
+
+.formcentric-connect-selector__mono {
+    font-family: var(--typo3-font-family-monospace, monospace);
+    font-size: 0.85em;
+    user-select: text;
+    overflow-wrap: anywhere;
+}
+
+.formcentric-connect-selector__actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.formcentric-connect-selector__toolbar {
+    display: grid;
+    grid-template-columns: minmax(160px, 2fr) repeat(3, minmax(120px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.formcentric-connect-selector__list {
+    border: 1px solid var(--typo3-component-border-color, #c0c0c0);
+    border-radius: var(--typo3-component-border-radius, 4px);
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.formcentric-connect-selector__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--typo3-component-border-color, #e0e0e0);
+}
+
+.formcentric-connect-selector__item:last-child {
+    border-bottom: 0;
+}
+
+.formcentric-connect-selector__item--active {
+    background: var(--typo3-component-active-bg, #e8f1fb);
+}
+
+.formcentric-connect-selector__item-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.formcentric-connect-selector__item-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.formcentric-connect-selector__item-meta {
+    font-size: 0.85em;
+    color: var(--typo3-text-color-secondary, #6c757d);
+}
+
+.formcentric-connect-selector__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.9em;
+}
+
+.formcentric-connect-selector__message {
+    padding: 12px;
+}

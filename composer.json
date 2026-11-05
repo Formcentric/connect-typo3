@@ -1,0 +1,29 @@
+{
+    "name": "formcentric/connect-typo3",
+    "description": "Integrates Formcentric Cloud forms into TYPO3.",
+    "type": "typo3-cms-extension",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Formcentric GmbH"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-intl": "*",
+        "typo3/cms-backend": "^13.4",
+        "typo3/cms-core": "^13.4",
+        "typo3/cms-fluid-styled-content": "^13.4",
+        "typo3/cms-frontend": "^13.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Formcentric\\Connect\\": "Classes/"
+        }
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "formcentric_connect"
+        }
+    }
+}

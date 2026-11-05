@@ -1,0 +1,4 @@
+name: formcentric/connect
+label: Formcentric Connect
+dependencies:
+  - typo3/fluid-styled-content
