@@ -2,7 +2,7 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'Formcentric Connect',
-    'description' => 'Integrates Formcentric Cloud forms into TYPO3.',
+    'description' => 'Integrates Formcentric Cloud forms into TYPO3, with accessible multi-page forms, conditional logic, double opt-in and PDF export, hosted in Germany, ISO 27001 certified and BSI C5 attested.',
     'category' => 'fe',
     'author' => 'Formcentric GmbH',
     'state' => 'stable',
