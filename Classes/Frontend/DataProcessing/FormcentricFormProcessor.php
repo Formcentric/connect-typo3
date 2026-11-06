@@ -63,6 +63,9 @@ final class FormcentricFormProcessor implements DataProcessorInterface
             if ($cacheCollector instanceof CacheDataCollectorInterface) {
                 $cacheCollector->restrictMaximumLifetime(self::UNPUBLISHED_CACHE_LIFETIME);
             }
+            if ($processedData['form']['preview']) {
+                $this->assetCollector->addStyleSheet('formcentric-connect-notice', 'EXT:formcentric_connect/Resources/Public/Css/notice.css');
+            }
         }
 
         return $processedData;

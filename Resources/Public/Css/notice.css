@@ -1,0 +1,19 @@
+/* Notice shown to logged-in backend users in place of an unpublished form. */
+.formcentric-connect-notice {
+    padding: 1rem;
+    border: 1px solid #d9d9e0;
+    border-radius: 0.5rem;
+    background: #f7f8fa;
+    color: #2f3044;
+}
+
+.formcentric-connect-notice__name {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.formcentric-connect-notice a {
+    color: inherit;
+    text-decoration: underline;
+}

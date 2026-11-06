@@ -7,11 +7,11 @@
                 <div data-fc-id="{form.embedId}"></div>
             </f:then>
             <f:else if="{form.preview}">
-                <div role="note" class="formcentric-connect-notice" style="padding: 1rem; border: 1px solid #d9d9e0; border-radius: 0.5rem; background: #f7f8fa; color: #2f3044;">
-                    <p style="margin: 0 0 0.5rem; font-weight: 600; overflow-wrap: anywhere;">{form.name}</p>
+                <div role="note" class="formcentric-connect-notice">
+                    <p class="formcentric-connect-notice__name">{form.name}</p>
                     <strong><f:translate key="notice.unpublished.title" extensionName="FormcentricConnect" /></strong>
                     <p><f:translate key="notice.unpublished.text" extensionName="FormcentricConnect" /></p>
-                    <a href="{form.editorUrl}" target="_blank" rel="noopener noreferrer" style="color: #2f3044; text-decoration: underline;">
+                    <a href="{form.editorUrl}" target="_blank" rel="noopener noreferrer">
                         <f:translate key="notice.openInFormcentric" extensionName="FormcentricConnect" />
                     </a>
                 </div>

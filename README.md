@@ -30,6 +30,8 @@ composer require formcentric/connect-typo3
 Then:
 
 1. Add the site set **Formcentric Connect** to your site (*Site Management → Sites*, tab *Sets*).
+   If your project configures TypoScript through `sys_template` records with the *Clear* flags set,
+   include the static template *Formcentric Connect* in your root template instead.
 2. Enter the API client ID and secret under *Site Management → Settings*, category
    *Formcentric Connect*, or under *Admin Tools → Settings → Extension Configuration*.
 3. Register your website domain as allowed domain in Formcentric Cloud.
@@ -44,7 +46,8 @@ Then:
 | `formcentric.connect.host`         | `host`                  | Optional host override.                                                                  |
 
 Site settings take precedence over the extension configuration. Outbound requests use the global
-TYPO3 HTTP settings including `[HTTP][proxy]`.
+TYPO3 HTTP settings including `[HTTP][proxy]`. Sites that enforce a frontend Content Security Policy
+get the allowances for the Formcentric hosts from the extension.
 
 ## Usage
 

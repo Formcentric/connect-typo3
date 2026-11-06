@@ -1,0 +1,4 @@
+# Static include for projects that configure TypoScript through sys_template records instead of
+# site sets. The site set formcentric/connect is the preferred way.
+@import 'EXT:fluid_styled_content/Configuration/TypoScript/setup.typoscript'
+@import 'EXT:formcentric_connect/Configuration/Sets/FormcentricConnect/setup.typoscript'
