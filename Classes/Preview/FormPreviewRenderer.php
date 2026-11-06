@@ -21,7 +21,8 @@ final class FormPreviewRenderer extends StandardContentPreviewRenderer
 
     public function renderPageModulePreviewContent(GridColumnItem $item): string
     {
-        $record = $item->getRecord();
+        // TYPO3 14 returns a Record object from getRecord() and exposes the raw row via getRow().
+        $record = method_exists($item, 'getRow') ? $item->getRow() : $item->getRecord();
         $formId = (string)($record['tx_formcentricconnect_form_id'] ?? '');
         $storedName = (string)($record['tx_formcentricconnect_form_name'] ?? '');
         if ($formId === '') {

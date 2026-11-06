@@ -1,6 +1,6 @@
 # Formcentric Connect
 
-Integrates Formcentric Cloud forms into TYPO3 13 LTS. Editors pick a form in a content element,
+Integrates Formcentric Cloud forms into TYPO3 13 and 14 LTS. Editors pick a form in a content element,
 the frontend embeds it via the Formcentric script, and the form can be opened in the Formcentric
 editor on https://editor.formcentric.com directly from TYPO3.
 
@@ -16,7 +16,7 @@ editor on https://editor.formcentric.com directly from TYPO3.
 
 ## Requirements
 
-- TYPO3 13.4 LTS
+- TYPO3 13.4 LTS or 14 LTS
 - PHP 8.2 or later with the `intl` extension
 - Fluid Styled Content
 - A Formcentric Cloud tenant with API credentials
