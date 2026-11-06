@@ -9,16 +9,17 @@ use Formcentric\Connect\Api\ApiSettings;
 use Formcentric\Connect\Api\FormcentricCmsApiClient;
 use Formcentric\Connect\Api\NotFoundException;
 use Formcentric\Connect\Api\TokenProvider;
+use Formcentric\Connect\Tests\Unit\MemoryCacheTrait;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
-use TYPO3\CMS\Core\Cache\Backend\TransientMemoryBackend;
-use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 final class FormcentricCmsApiClientTest extends UnitTestCase
 {
+    use MemoryCacheTrait;
+
     protected bool $resetSingletonInstances = true;
 
     private ApiSettings $settings;
@@ -117,7 +118,7 @@ final class FormcentricCmsApiClientTest extends UnitTestCase
 
     private function client(RequestFactory $requestFactory): FormcentricCmsApiClient
     {
-        $cache = new VariableFrontend('formcentric_connect', new TransientMemoryBackend('Testing'));
+        $cache = self::memoryCache();
         return new FormcentricCmsApiClient($requestFactory, new TokenProvider($requestFactory, $cache));
     }
 

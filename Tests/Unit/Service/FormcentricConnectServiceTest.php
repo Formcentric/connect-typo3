@@ -11,15 +11,17 @@ use Formcentric\Connect\Api\Model\Form;
 use Formcentric\Connect\Api\NotFoundException;
 use Formcentric\Connect\Configuration\SettingsResolver;
 use Formcentric\Connect\Service\FormcentricConnectService;
+use Formcentric\Connect\Tests\Unit\MemoryCacheTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
-use TYPO3\CMS\Core\Cache\Backend\TransientMemoryBackend;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 final class FormcentricConnectServiceTest extends UnitTestCase
 {
+    use MemoryCacheTrait;
+
     protected bool $resetSingletonInstances = true;
 
     private ApiSettings $settings;
@@ -32,7 +34,7 @@ final class FormcentricConnectServiceTest extends UnitTestCase
         parent::setUp();
         $this->settings = ApiSettings::create('client.formcentric.dev', 'secret');
         $this->client = $this->createMock(FormcentricCmsApiClient::class);
-        $this->cache = new VariableFrontend('formcentric_connect', new TransientMemoryBackend('Testing'));
+        $this->cache = self::memoryCache();
         $cacheManager = $this->createMock(CacheManager::class);
         $cacheManager->method('getCache')->willReturn($this->cache);
         $this->service = new FormcentricConnectService($this->client, $this->createMock(SettingsResolver::class), $cacheManager);

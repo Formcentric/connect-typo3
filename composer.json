@@ -21,6 +21,11 @@
             "Formcentric\\Connect\\": "Classes/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Formcentric\\Connect\\Tests\\": "Tests/"
+        }
+    },
     "extra": {
         "typo3/cms": {
             "extension-key": "formcentric_connect"
