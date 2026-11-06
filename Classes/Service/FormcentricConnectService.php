@@ -21,6 +21,8 @@ class FormcentricConnectService
 {
     public const CACHE_IDENTIFIER = 'formcentric_connect';
     private const FORM_CACHE_LIFETIME = 300;
+    private const FAILURE_CACHE_LIFETIME = 60;
+    private const FAILURE_MARKER = 'unavailable';
     private const PAGE_SIZE = 30;
 
     public function __construct(
@@ -61,7 +63,8 @@ class FormcentricConnectService
     }
 
     /**
-     * Cached lookup for rendering. Returns null when the form cannot be loaded.
+     * Cached lookup for rendering. Returns null when the form cannot be loaded; such failures are
+     * cached briefly so that an unreachable API does not delay every rendering.
      */
     public function getFormByIdCached(ApiSettings $settings, string $formId): ?Form
     {
@@ -74,9 +77,13 @@ class FormcentricConnectService
         if ($cached instanceof Form) {
             return $cached;
         }
+        if ($cached === self::FAILURE_MARKER) {
+            return null;
+        }
         try {
             $form = $this->client->getFormById($settings, $formId);
         } catch (ApiException) {
+            $cache->set($cacheIdentifier, self::FAILURE_MARKER, [], self::FAILURE_CACHE_LIFETIME);
             return null;
         }
         $cache->set($cacheIdentifier, $form, [], self::FORM_CACHE_LIFETIME);
