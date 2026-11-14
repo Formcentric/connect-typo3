@@ -115,3 +115,19 @@
 .formcentric-connect-selector__message {
     padding: 12px;
 }
+
+.formcentric-connect-selector__message--warning {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-left: 4px solid var(--typo3-state-warning-border-color, #dba617);
+    background: var(--typo3-state-warning-bg, #fdf6e3);
+    color: var(--typo3-state-warning-color, #232429);
+}
+
+.formcentric-connect-selector__item-separator {
+    color: var(--typo3-text-color-secondary, #6c757d);
+}
+
+.formcentric-connect-selector__design {
+    font-weight: 400;
+}

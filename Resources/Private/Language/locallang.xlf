@@ -60,6 +60,18 @@
             <trans-unit id="selector.resultCount" resname="selector.resultCount">
                 <source>%d forms</source>
             </trans-unit>
+            <trans-unit id="selector.noEmbedShort" resname="selector.noEmbedShort">
+                <source>No embed ID</source>
+            </trans-unit>
+            <trans-unit id="selector.noEmbed" resname="selector.noEmbed">
+                <source>This form has no embed ID in Formcentric yet and cannot be displayed. Check its embed settings in Formcentric.</source>
+            </trans-unit>
+            <trans-unit id="selector.defaultDesign" resname="selector.defaultDesign">
+                <source>Default</source>
+            </trans-unit>
+            <trans-unit id="selector.embedFallback" resname="selector.embedFallback">
+                <source>The selected embed no longer exists in Formcentric. The default embed of the form is used, save to confirm.</source>
+            </trans-unit>
             <trans-unit id="label.status" resname="label.status">
                 <source>Status</source>
             </trans-unit>
@@ -77,6 +89,9 @@
             </trans-unit>
             <trans-unit id="label.folder" resname="label.folder">
                 <source>Folder</source>
+            </trans-unit>
+            <trans-unit id="label.design" resname="label.design">
+                <source>Design</source>
             </trans-unit>
             <trans-unit id="label.embedId" resname="label.embedId">
                 <source>Embed ID</source>
@@ -108,11 +123,20 @@
             <trans-unit id="preview.unavailable" resname="preview.unavailable">
                 <source>Form details could not be loaded from Formcentric Cloud.</source>
             </trans-unit>
+            <trans-unit id="preview.noEmbed" resname="preview.noEmbed">
+                <source>No embed ID in Formcentric yet, the form cannot be displayed.</source>
+            </trans-unit>
             <trans-unit id="notice.unpublished.title" resname="notice.unpublished.title">
                 <source>This form has not been published yet.</source>
             </trans-unit>
             <trans-unit id="notice.unpublished.text" resname="notice.unpublished.text">
                 <source>Please publish the form in Formcentric so it can be displayed here.</source>
+            </trans-unit>
+            <trans-unit id="notice.noEmbed.title" resname="notice.noEmbed.title">
+                <source>This form has no embed ID in Formcentric yet.</source>
+            </trans-unit>
+            <trans-unit id="notice.noEmbed.text" resname="notice.noEmbed.text">
+                <source>Open the form in Formcentric, check its embed settings and publish it again so it can be displayed here.</source>
             </trans-unit>
             <trans-unit id="notice.openInFormcentric" resname="notice.openInFormcentric">
                 <source>Open in Formcentric</source>

@@ -6,6 +6,9 @@ namespace Formcentric\Connect\Api\Model;
 
 final class Form
 {
+    /**
+     * @param list<FormEmbed> $embeds The embeds of the form, the default embed first.
+     */
     public function __construct(
         public readonly string $formId,
         public readonly string $name,
@@ -20,6 +23,7 @@ final class Form
         public readonly string $editorLastName,
         public readonly bool $published,
         public readonly string $embedId,
+        public readonly array $embeds = [],
     ) {}
 
     /**
@@ -27,6 +31,17 @@ final class Form
      */
     public static function fromArray(array $data): self
     {
+        $embedId = (string)($data['embedId'] ?? '');
+        $embeds = [];
+        foreach (is_array($data['embeds'] ?? null) ? $data['embeds'] : [] as $embed) {
+            if (is_array($embed) && (string)($embed['embedId'] ?? '') !== '') {
+                $embeds[] = FormEmbed::fromArray($embed);
+            }
+        }
+        // Older API versions deliver the default embed ID only.
+        if ($embeds === [] && $embedId !== '') {
+            $embeds[] = new FormEmbed($embedId, true, '', []);
+        }
         return new self(
             (string)($data['formId'] ?? ''),
             (string)($data['name'] ?? ''),
@@ -40,7 +55,8 @@ final class Form
             (string)($data['editorFirstName'] ?? ''),
             (string)($data['editorLastName'] ?? ''),
             (bool)($data['published'] ?? false),
-            (string)($data['embedId'] ?? ''),
+            $embedId,
+            $embeds,
         );
     }
 
@@ -49,11 +65,41 @@ final class Form
         return trim($this->editorFirstName . ' ' . $this->editorLastName);
     }
 
+    public function defaultEmbed(): ?FormEmbed
+    {
+        foreach ($this->embeds as $embed) {
+            if ($embed->defaultEmbed) {
+                return $embed;
+            }
+        }
+        return $this->embeds[0] ?? null;
+    }
+
+    public function findEmbed(string $embedId): ?FormEmbed
+    {
+        foreach ($this->embeds as $embed) {
+            if ($embedId !== '' && $embed->embedId === $embedId) {
+                return $embed;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The stored embed while it exists, otherwise the default embed, null without embeds.
+     */
+    public function resolveEmbed(string $embedId): ?FormEmbed
+    {
+        return $this->findEmbed($embedId) ?? $this->defaultEmbed();
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(): array
     {
-        return get_object_vars($this);
+        $data = get_object_vars($this);
+        $data['embeds'] = array_map(static fn(FormEmbed $embed): array => $embed->toArray(), $this->embeds);
+        return $data;
     }
 }

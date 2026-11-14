@@ -26,9 +26,10 @@ final class FormSelectorElement extends AbstractFormElement
         'selector.allForms', 'selector.sortChanged', 'selector.sortNameAsc', 'selector.sortNameDesc',
         'selector.select', 'selector.remove', 'selector.openInFormcentric', 'selector.browseAll',
         'selector.noForms', 'selector.loadMore', 'selector.error', 'selector.notFound',
-        'selector.noneSelected', 'selector.resultCount',
+        'selector.noneSelected', 'selector.resultCount', 'selector.noEmbedShort', 'selector.noEmbed',
+        'selector.defaultDesign', 'selector.embedFallback',
         'label.status', 'label.formLanguage', 'label.created', 'label.lastChange',
-        'label.lastEditor', 'label.folder', 'label.embedId',
+        'label.lastEditor', 'label.folder', 'label.design', 'label.embedId',
     ];
 
     public function __construct(

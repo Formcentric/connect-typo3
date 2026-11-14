@@ -6,6 +6,7 @@ namespace Formcentric\Connect\Backend;
 
 use Formcentric\Connect\Api\ApiSettings;
 use Formcentric\Connect\Api\Model\Form;
+use Formcentric\Connect\Api\Model\FormEmbed;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Localization\LanguageService;
 
@@ -35,6 +36,13 @@ class FormPresenter
             'folderName' => $form->folderName,
             'published' => $form->published,
             'embedId' => $form->embedId,
+            'embeds' => array_map(static fn(FormEmbed $embed): array => [
+                'embedId' => $embed->embedId,
+                'defaultEmbed' => $embed->defaultEmbed,
+                'designId' => $embed->designId,
+                'designLabel' => $embed->designLabel($uiLocale),
+                'designAssigned' => $embed->designAssigned,
+            ], $form->embeds),
             'editorUrl' => $settings->formEditUri($form->formId),
         ];
     }

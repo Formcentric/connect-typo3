@@ -41,8 +41,8 @@ final class FormcentricFormProcessor implements DataProcessorInterface
         $settings = $this->service->settingsForSite($site instanceof SiteInterface ? $site : null);
 
         $form = $formId !== '' ? $this->service->getFormByIdCached($settings, $formId) : null;
-        $embedId = $form?->embedId ?? $storedEmbedId;
         // Without a reachable API the stored embed ID is used as is.
+        $embedId = $form !== null ? ($form->resolveEmbed($storedEmbedId)?->embedId ?? '') : $storedEmbedId;
         $published = $form?->published ?? ($storedEmbedId !== '');
 
         $processedData['form'] = [
@@ -50,6 +50,7 @@ final class FormcentricFormProcessor implements DataProcessorInterface
             'name' => $form?->name ?? $storedName,
             'embedId' => $embedId,
             'published' => $published,
+            'reason' => $published ? 'no_embed' : 'unpublished',
             'available' => $form !== null,
             'preview' => (bool)$this->context->getPropertyFromAspect('backend.user', 'isLoggedIn', false),
             'editorUrl' => $formId !== '' ? $settings->formEditUri($formId) : '',

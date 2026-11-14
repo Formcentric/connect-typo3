@@ -1,22 +1,28 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 <f:section name="Main">
-    <f:if condition="{form.embedId}">
-        <f:if condition="{form.published}">
-            <f:then>
-                <div data-fc-id="{form.embedId}"></div>
-            </f:then>
-            <f:else if="{form.preview}">
-                <div role="note" class="formcentric-connect-notice">
-                    <p class="formcentric-connect-notice__name">{form.name}</p>
-                    <strong><f:translate key="notice.unpublished.title" extensionName="FormcentricConnect" /></strong>
-                    <p><f:translate key="notice.unpublished.text" extensionName="FormcentricConnect" /></p>
-                    <a href="{form.editorUrl}" target="_blank" rel="noopener noreferrer">
-                        <f:translate key="notice.openInFormcentric" extensionName="FormcentricConnect" />
-                    </a>
-                </div>
-            </f:else>
-        </f:if>
+    <f:if condition="{form.embedId} && {form.published}">
+        <f:then>
+            <div data-fc-id="{form.embedId}"></div>
+        </f:then>
+        <f:else if="{form.preview} && {form.formId}">
+            <div role="note" class="formcentric-connect-notice">
+                <p class="formcentric-connect-notice__name">{form.name}</p>
+                <f:if condition="{form.reason} == 'no_embed'">
+                    <f:then>
+                        <strong><f:translate key="notice.noEmbed.title" extensionName="FormcentricConnect" /></strong>
+                        <p><f:translate key="notice.noEmbed.text" extensionName="FormcentricConnect" /></p>
+                    </f:then>
+                    <f:else>
+                        <strong><f:translate key="notice.unpublished.title" extensionName="FormcentricConnect" /></strong>
+                        <p><f:translate key="notice.unpublished.text" extensionName="FormcentricConnect" /></p>
+                    </f:else>
+                </f:if>
+                <a href="{form.editorUrl}" target="_blank" rel="noopener noreferrer">
+                    <f:translate key="notice.openInFormcentric" extensionName="FormcentricConnect" />
+                </a>
+            </div>
+        </f:else>
     </f:if>
 </f:section>
 </html>

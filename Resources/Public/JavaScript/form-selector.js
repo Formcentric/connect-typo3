@@ -156,25 +156,40 @@ class FormSelector {
       this.moreButton.hidden = true;
       return;
     }
-    const current = this.inputs.formId.value;
-    this.list.innerHTML = this.items.map((form) => `
-      <div class="formcentric-connect-selector__item${form.formId === current ? ' formcentric-connect-selector__item--active' : ''}" data-form-id="${escapeHtml(form.formId)}">
+    // One row per embed.
+    const currentForm = this.inputs.formId.value;
+    const currentEmbed = this.inputs.embedId.value;
+    const rows = this.items.flatMap((form) => {
+      const embeds = this.embeds(form);
+      return embeds.length > 0 ? embeds.map((embed) => ({ form, embed })) : [{ form, embed: null }];
+    });
+    this.list.innerHTML = rows.map(({ form, embed }) => {
+      const active = form.formId === currentForm && (embed === null || embed.embedId === currentEmbed);
+      let design = '';
+      if (embed === null) {
+        design = ` <span class="badge badge-warning">${escapeHtml(this.t('selector.noEmbedShort'))}</span>`;
+      } else if (this.embedLabel(embed) !== '') {
+        design = ` <span class="formcentric-connect-selector__item-separator">·</span> <span class="formcentric-connect-selector__design">${escapeHtml(this.embedLabel(embed))}</span>`;
+      }
+      return `
+      <div class="formcentric-connect-selector__item${active ? ' formcentric-connect-selector__item--active' : ''}" data-form-id="${escapeHtml(form.formId)}" data-embed-id="${escapeHtml(embed?.embedId ?? '')}">
         <div class="formcentric-connect-selector__item-main">
-          <div class="formcentric-connect-selector__item-name">${escapeHtml(form.name)}</div>
+          <div class="formcentric-connect-selector__item-name">${escapeHtml(form.name)}${design}</div>
           <div class="formcentric-connect-selector__item-meta">
             ${this.badge(form)} ${escapeHtml(form.languageLabel)} · ${escapeHtml(form.changed)}${form.folderName ? ' · ' + escapeHtml(form.folderName) : ''}
           </div>
         </div>
         <button type="button" class="btn btn-default btn-sm t3js-fc-select">${escapeHtml(this.t('selector.select'))}</button>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     this.moreButton.hidden = !this.hasNext;
 
     this.list.querySelectorAll('.t3js-fc-select').forEach((button) => {
       button.addEventListener('click', (event) => {
-        const formId = event.target.closest('[data-form-id]').dataset.formId;
-        const form = this.items.find((item) => item.formId === formId);
+        const row = event.target.closest('[data-form-id]');
+        const form = this.items.find((item) => item.formId === row.dataset.formId);
         if (form) {
-          this.select(form);
+          this.select(form, this.embeds(form).find((embed) => embed.embedId === row.dataset.embedId) ?? null);
         }
       });
     });
@@ -185,10 +200,38 @@ class FormSelector {
     return `<span class="badge ${badgeClass}">${escapeHtml(form.stateLabel)}</span>`;
   }
 
-  select(form) {
-    this.setValue(form.formId, form.embedId, form.name);
+  select(form, embed) {
+    this.setValue(form.formId, embed?.embedId ?? form.embedId ?? '', form.name);
     this.renderSelected(form);
     this.renderList();
+  }
+
+  embeds(form) {
+    return Array.isArray(form.embeds) ? form.embeds : [];
+  }
+
+  defaultEmbed(form) {
+    const embeds = this.embeds(form);
+    return embeds.find((embed) => embed.defaultEmbed) ?? embeds[0] ?? null;
+  }
+
+  /**
+   * The stored embed, or the default embed when the stored one no longer exists.
+   */
+  selectedEmbed(form) {
+    const stored = this.inputs.embedId.value;
+    const embeds = this.embeds(form);
+    return embeds.find((embed) => embed.embedId === stored) ?? this.defaultEmbed(form);
+  }
+
+  /**
+   * The design of an embed, the tenant's default design is marked as such.
+   */
+  embedLabel(embed) {
+    if (embed.designAssigned === false) {
+      return embed.designLabel ? `${embed.designLabel} (${this.t('selector.defaultDesign')})` : this.t('selector.defaultDesign');
+    }
+    return embed.designLabel || '';
   }
 
   remove() {
@@ -224,6 +267,11 @@ class FormSelector {
       this.selectedContainer.innerHTML = `<span class="text-body-secondary">${escapeHtml(this.t('selector.noneSelected'))}</span>`;
       return;
     }
+    const embed = form.error ? null : this.selectedEmbed(form);
+    const embedFallback = embed !== null && this.inputs.embedId.value !== '' && this.inputs.embedId.value !== embed.embedId;
+    if (embed !== null && this.inputs.embedId.value !== embed.embedId) {
+      this.inputs.embedId.value = embed.embedId;
+    }
     const rows = form.error ? '' : [
       ['label.status', this.badge(form)],
       ['label.formLanguage', escapeHtml(form.languageLabel)],
@@ -231,15 +279,25 @@ class FormSelector {
       ['label.lastChange', escapeHtml(form.changed)],
       ['label.lastEditor', escapeHtml(form.editorName)],
       form.folderName ? ['label.folder', escapeHtml(form.folderName)] : null,
-      ['label.embedId', `<span class="formcentric-connect-selector__mono">${escapeHtml(form.embedId)}</span>`],
+      embed && this.embedLabel(embed) !== '' ? ['label.design', escapeHtml(this.embedLabel(embed))] : null,
+      ['label.embedId', `<span class="formcentric-connect-selector__mono">${escapeHtml(embed?.embedId ?? '')}</span>`],
     ].filter(Boolean).map(([key, value]) => `<dt>${escapeHtml(this.t(key))}:</dt><dd>${value}</dd>`).join('');
 
     const editorUrl = form.editorUrl ?? `${this.editorUrl}forms/all/${encodeURIComponent(form.formId)}/create`;
+    let message = '';
+    if (form.error) {
+      message = `<p class="text-danger">${escapeHtml(form.error)}</p>`;
+    } else if (embed === null) {
+      message = `<p class="formcentric-connect-selector__message--warning">${escapeHtml(this.t('selector.noEmbed'))}</p>`;
+    } else if (embedFallback) {
+      message = `<p class="formcentric-connect-selector__message--warning">${escapeHtml(this.t('selector.embedFallback'))}</p>`;
+    }
     this.selectedContainer.innerHTML = `
       <div class="formcentric-connect-selector__card-header">
         <h4 class="formcentric-connect-selector__card-title">${escapeHtml(form.name)}</h4>
       </div>
-      ${form.error ? `<p class="text-danger">${escapeHtml(form.error)}</p>` : `<dl class="formcentric-connect-selector__details">${rows}</dl>`}
+      ${message}
+      ${form.error ? '' : `<dl class="formcentric-connect-selector__details">${rows}</dl>`}
       <div class="formcentric-connect-selector__actions">
         <a class="btn btn-default btn-sm" href="${escapeHtml(editorUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(this.t('selector.openInFormcentric'))}</a>
         <button type="button" class="btn btn-default btn-sm t3js-fc-remove">${escapeHtml(this.t('selector.remove'))}</button>

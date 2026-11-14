@@ -79,6 +79,14 @@
                 <source>%d forms</source>
                 <target>%d Formulare</target>
             </trans-unit>
+            <trans-unit id="selector.noEmbedShort" resname="selector.noEmbedShort">
+                <source>No embed ID</source>
+                <target>Keine Embed-ID</target>
+            </trans-unit>
+            <trans-unit id="selector.noEmbed" resname="selector.noEmbed">
+                <source>This form has no embed ID in Formcentric yet and cannot be displayed. Check its embed settings in Formcentric.</source>
+                <target>Dieses Formular hat in Formcentric noch keine Embed-ID und kann nicht angezeigt werden. Prüfen Sie die Einbettungseinstellungen in Formcentric.</target>
+            </trans-unit>
             <trans-unit id="label.status" resname="label.status">
                 <source>Status</source>
                 <target>Status</target>
@@ -102,6 +110,18 @@
             <trans-unit id="label.folder" resname="label.folder">
                 <source>Folder</source>
                 <target>Ordner</target>
+            </trans-unit>
+            <trans-unit id="selector.defaultDesign" resname="selector.defaultDesign">
+                <source>Default</source>
+                <target>Standard</target>
+            </trans-unit>
+            <trans-unit id="selector.embedFallback" resname="selector.embedFallback">
+                <source>The selected embed no longer exists in Formcentric. The default embed of the form is used, save to confirm.</source>
+                <target>Das ausgewählte Embed existiert in Formcentric nicht mehr. Es wird das Standard-Embed des Formulars verwendet, zum Übernehmen speichern.</target>
+            </trans-unit>
+            <trans-unit id="label.design" resname="label.design">
+                <source>Design</source>
+                <target>Design</target>
             </trans-unit>
             <trans-unit id="label.embedId" resname="label.embedId">
                 <source>Embed ID</source>
@@ -143,6 +163,10 @@
                 <source>Form details could not be loaded from Formcentric Cloud.</source>
                 <target>Die Formulardetails konnten nicht aus Formcentric Cloud geladen werden.</target>
             </trans-unit>
+            <trans-unit id="preview.noEmbed" resname="preview.noEmbed">
+                <source>No embed ID in Formcentric yet, the form cannot be displayed.</source>
+                <target>Noch keine Embed-ID in Formcentric, das Formular kann nicht angezeigt werden.</target>
+            </trans-unit>
             <trans-unit id="notice.unpublished.title" resname="notice.unpublished.title">
                 <source>This form has not been published yet.</source>
                 <target>Dieses Formular ist noch nicht veröffentlicht.</target>
@@ -150,6 +174,14 @@
             <trans-unit id="notice.unpublished.text" resname="notice.unpublished.text">
                 <source>Please publish the form in Formcentric so it can be displayed here.</source>
                 <target>Bitte veröffentlichen Sie das Formular in Formcentric, damit es hier angezeigt werden kann.</target>
+            </trans-unit>
+            <trans-unit id="notice.noEmbed.title" resname="notice.noEmbed.title">
+                <source>This form has no embed ID in Formcentric yet.</source>
+                <target>Dieses Formular hat in Formcentric noch keine Embed-ID.</target>
+            </trans-unit>
+            <trans-unit id="notice.noEmbed.text" resname="notice.noEmbed.text">
+                <source>Open the form in Formcentric, check its embed settings and publish it again so it can be displayed here.</source>
+                <target>Öffnen Sie das Formular in Formcentric, prüfen Sie die Einbettungseinstellungen und veröffentlichen Sie es erneut, damit es hier angezeigt werden kann.</target>
             </trans-unit>
             <trans-unit id="notice.openInFormcentric" resname="notice.openInFormcentric">
                 <source>Open in Formcentric</source>

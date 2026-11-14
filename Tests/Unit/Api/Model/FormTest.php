@@ -47,6 +47,58 @@ final class FormTest extends UnitTestCase
     }
 
     #[Test]
+    public function fromArrayMapsEmbedsWithTheirDesigns(): void
+    {
+        $form = Form::fromArray([
+            'formId' => 'form-1',
+            'embedId' => 'embed-default',
+            'embeds' => [
+                ['embedId' => 'embed-default', 'defaultEmbed' => true, 'designAssigned' => false, 'designId' => 'design-1', 'designLabels' => ['*' => 'Oslo', 'de' => 'Oslo']],
+                ['embedId' => 'embed-dark', 'defaultEmbed' => false, 'designId' => 'design-2', 'designLabels' => ['*' => 'Gotham', 'de' => 'Gotham dunkel']],
+                ['embedId' => ''],
+            ],
+        ]);
+
+        self::assertCount(2, $form->embeds);
+        self::assertSame('embed-default', $form->defaultEmbed()?->embedId);
+        self::assertSame('Gotham dunkel', $form->findEmbed('embed-dark')?->designLabel('de-DE'));
+        self::assertSame('Gotham', $form->findEmbed('embed-dark')?->designLabel('en'));
+        self::assertSame('design-2', $form->toArray()['embeds'][1]['designId']);
+        self::assertFalse($form->embeds[0]->designAssigned);
+        self::assertTrue($form->embeds[1]->designAssigned);
+    }
+
+    #[Test]
+    public function fromArrayDerivesTheDefaultEmbedFromTheEmbedIdOfOlderApis(): void
+    {
+        $form = Form::fromArray(['formId' => 'form-1', 'embedId' => 'embed-1']);
+
+        self::assertCount(1, $form->embeds);
+        self::assertTrue($form->embeds[0]->defaultEmbed);
+        self::assertTrue($form->embeds[0]->designAssigned);
+        self::assertSame('embed-1', $form->resolveEmbed('')?->embedId);
+        self::assertSame('', $form->embeds[0]->designLabel('de'));
+    }
+
+    #[Test]
+    public function resolveEmbedPrefersTheStoredEmbedAndFallsBackToTheDefault(): void
+    {
+        $form = Form::fromArray([
+            'formId' => 'form-1',
+            'embedId' => 'embed-default',
+            'embeds' => [
+                ['embedId' => 'embed-dark', 'defaultEmbed' => false],
+                ['embedId' => 'embed-default', 'defaultEmbed' => true],
+            ],
+        ]);
+
+        self::assertSame('embed-dark', $form->resolveEmbed('embed-dark')?->embedId);
+        self::assertSame('embed-default', $form->resolveEmbed('')?->embedId);
+        self::assertSame('embed-default', $form->resolveEmbed('embed-deleted')?->embedId);
+        self::assertNull(Form::fromArray(['formId' => 'form-2'])->resolveEmbed('embed-dark'));
+    }
+
+    #[Test]
     public function pagedResultMapsContentAndPagination(): void
     {
         $result = PagedResult::fromArray([
