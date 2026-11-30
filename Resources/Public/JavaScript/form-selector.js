@@ -35,6 +35,7 @@ class FormSelector {
     this.hasNext = false;
     this.items = [];
     this.searchTimer = null;
+    this.selectedDesignLabel = '';
 
     if (!this.browserContainer) {
       return;
@@ -156,27 +157,29 @@ class FormSelector {
       this.moreButton.hidden = true;
       return;
     }
-    // One row per embed.
+    // One row per form, language variants share a parentId and are folded into one row.
     const currentForm = this.inputs.formId.value;
-    const currentEmbed = this.inputs.embedId.value;
-    const rows = this.items.flatMap((form) => {
-      const embeds = this.embeds(form);
-      return embeds.length > 0 ? embeds.map((embed) => ({ form, embed })) : [{ form, embed: null }];
-    });
-    this.list.innerHTML = rows.map(({ form, embed }) => {
-      const active = form.formId === currentForm && (embed === null || embed.embedId === currentEmbed);
-      let design = '';
-      if (embed === null) {
-        design = ` <span class="badge badge-warning">${escapeHtml(this.t('selector.noEmbedShort'))}</span>`;
-      } else if (this.embedLabel(embed) !== '') {
-        design = ` <span class="formcentric-connect-selector__item-separator">·</span> <span class="formcentric-connect-selector__design">${escapeHtml(this.embedLabel(embed))}</span>`;
+    const groups = new Map();
+    this.items.forEach((form) => {
+      const key = form.parentId || form.formId;
+      if (!groups.has(key)) {
+        groups.set(key, []);
       }
+      groups.get(key).push(form);
+    });
+    this.list.innerHTML = [...groups.values()].map((variants) => {
+      const form = variants.find((variant) => variant.formId === currentForm) ?? variants[0];
+      const active = variants.some((variant) => variant.formId === currentForm);
+      const languages = variants.map((variant) => variant.languageLabel).filter(Boolean).join(', ');
+      const design = active && this.selectedDesignLabel !== ''
+        ? ` <span class="formcentric-connect-selector__item-separator">·</span> <span class="formcentric-connect-selector__design">${escapeHtml(this.selectedDesignLabel)}</span>`
+        : '';
       return `
-      <div class="formcentric-connect-selector__item${active ? ' formcentric-connect-selector__item--active' : ''}" data-form-id="${escapeHtml(form.formId)}" data-embed-id="${escapeHtml(embed?.embedId ?? '')}">
+      <div class="formcentric-connect-selector__item${active ? ' formcentric-connect-selector__item--active' : ''}" data-form-id="${escapeHtml(form.formId)}">
         <div class="formcentric-connect-selector__item-main">
           <div class="formcentric-connect-selector__item-name">${escapeHtml(form.name)}${design}</div>
           <div class="formcentric-connect-selector__item-meta">
-            ${this.badge(form)} ${escapeHtml(form.languageLabel)} · ${escapeHtml(form.changed)}${form.folderName ? ' · ' + escapeHtml(form.folderName) : ''}
+            ${this.badge(form)} ${escapeHtml(languages)} · ${escapeHtml(form.changed)}${form.folderName ? ' · ' + escapeHtml(form.folderName) : ''}
           </div>
         </div>
         <button type="button" class="btn btn-default btn-sm t3js-fc-select">${escapeHtml(this.t('selector.select'))}</button>
@@ -189,7 +192,7 @@ class FormSelector {
         const row = event.target.closest('[data-form-id]');
         const form = this.items.find((item) => item.formId === row.dataset.formId);
         if (form) {
-          this.select(form, this.embeds(form).find((embed) => embed.embedId === row.dataset.embedId) ?? null);
+          this.select(form);
         }
       });
     });
@@ -200,10 +203,20 @@ class FormSelector {
     return `<span class="badge ${badgeClass}">${escapeHtml(form.stateLabel)}</span>`;
   }
 
-  select(form, embed) {
-    this.setValue(form.formId, embed?.embedId ?? form.embedId ?? '', form.name);
-    this.renderSelected(form);
-    this.renderList();
+  /**
+   * Selecting a form loads its details, because the embeds (the design choice) are
+   * only delivered by the single form endpoint, not by the forms list.
+   */
+  async select(form) {
+    try {
+      const detail = await this.request('formcentric_connect_form', { formId: form.formId });
+      const embed = this.defaultEmbed(detail);
+      this.setValue(detail.formId, embed?.embedId ?? '', detail.name);
+      this.renderSelected(detail);
+    } catch (error) {
+      this.setValue(form.formId, form.embedId ?? '', form.name);
+      this.renderSelected({ formId: form.formId, name: form.name, error: this.t('selector.error') });
+    }
   }
 
   embeds(form) {
@@ -216,6 +229,13 @@ class FormSelector {
   }
 
   /**
+   * All embeds of the form, each distinguishable by the label the API delivers.
+   */
+  embedChoices(form) {
+    return this.embeds(form);
+  }
+
+  /**
    * The stored embed, or the default embed when the stored one no longer exists.
    */
   selectedEmbed(form) {
@@ -225,19 +245,20 @@ class FormSelector {
   }
 
   /**
-   * The design of an embed, the tenant's default design is marked as such.
+   * The label of an embed as delivered by the API, with its design appended when known.
    */
   embedLabel(embed) {
-    if (embed.designAssigned === false) {
-      return embed.designLabel ? `${embed.designLabel} (${this.t('selector.defaultDesign')})` : this.t('selector.defaultDesign');
+    const label = embed.label || '';
+    const design = embed.designLabel || '';
+    if (label !== '' && design !== '' && label !== design) {
+      return `${label} \u00b7 ${design}`;
     }
-    return embed.designLabel || '';
+    return label || design;
   }
 
   remove() {
     this.setValue('', '', '');
     this.renderSelected(null);
-    this.renderList();
   }
 
   setValue(formId, embedId, name) {
@@ -264,13 +285,26 @@ class FormSelector {
 
   renderSelected(form) {
     if (form === null) {
+      this.selectedDesignLabel = '';
       this.selectedContainer.innerHTML = `<span class="text-body-secondary">${escapeHtml(this.t('selector.noneSelected'))}</span>`;
+      this.refreshList();
       return;
     }
     const embed = form.error ? null : this.selectedEmbed(form);
+    this.selectedDesignLabel = embed !== null ? this.embedLabel(embed) : '';
     const embedFallback = embed !== null && this.inputs.embedId.value !== '' && this.inputs.embedId.value !== embed.embedId;
     if (embed !== null && this.inputs.embedId.value !== embed.embedId) {
       this.inputs.embedId.value = embed.embedId;
+    }
+    const choices = form.error ? [] : this.embedChoices(form);
+    let designRow = null;
+    if (choices.length > 1) {
+      designRow = `<select class="form-select form-select-sm t3js-fc-design">${choices.map((choice) => {
+        const selected = choice.embedId === embed?.embedId;
+        return `<option value="${escapeHtml(choice.embedId)}"${selected ? ' selected' : ''}>${escapeHtml(this.embedLabel(choice))}</option>`;
+      }).join('')}</select>`;
+    } else if (embed !== null && this.embedLabel(embed) !== '') {
+      designRow = escapeHtml(this.embedLabel(embed));
     }
     const rows = form.error ? '' : [
       ['label.status', this.badge(form)],
@@ -279,7 +313,7 @@ class FormSelector {
       ['label.lastChange', escapeHtml(form.changed)],
       ['label.lastEditor', escapeHtml(form.editorName)],
       form.folderName ? ['label.folder', escapeHtml(form.folderName)] : null,
-      embed && this.embedLabel(embed) !== '' ? ['label.design', escapeHtml(this.embedLabel(embed))] : null,
+      designRow !== null ? ['label.design', designRow] : null,
       ['label.embedId', `<span class="formcentric-connect-selector__mono">${escapeHtml(embed?.embedId ?? '')}</span>`],
     ].filter(Boolean).map(([key, value]) => `<dt>${escapeHtml(this.t(key))}:</dt><dd>${value}</dd>`).join('');
 
@@ -303,6 +337,24 @@ class FormSelector {
         <button type="button" class="btn btn-default btn-sm t3js-fc-remove">${escapeHtml(this.t('selector.remove'))}</button>
       </div>`;
     this.selectedContainer.querySelector('.t3js-fc-remove').addEventListener('click', () => this.remove());
+    const designSelect = this.selectedContainer.querySelector('.t3js-fc-design');
+    if (designSelect) {
+      designSelect.addEventListener('change', (event) => {
+        this.inputs.embedId.value = event.target.value;
+        this.inputs.formId.dispatchEvent(new Event('change', { bubbles: true }));
+        this.renderSelected(form);
+      });
+    }
+    this.refreshList();
+  }
+
+  /**
+   * Re-renders the list so the active row shows the selected design.
+   */
+  refreshList() {
+    if (this.list && this.items.length > 0) {
+      this.renderList();
+    }
   }
 }
 

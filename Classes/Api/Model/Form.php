@@ -11,6 +11,7 @@ final class Form
      */
     public function __construct(
         public readonly string $formId,
+        public readonly string $parentId,
         public readonly string $name,
         public readonly string $state,
         public readonly string $language,
@@ -32,18 +33,12 @@ final class Form
     public static function fromArray(array $data): self
     {
         $embedId = (string)($data['embedId'] ?? '');
-        $embeds = [];
-        foreach (is_array($data['embeds'] ?? null) ? $data['embeds'] : [] as $embed) {
-            if (is_array($embed) && (string)($embed['embedId'] ?? '') !== '') {
-                $embeds[] = FormEmbed::fromArray($embed);
-            }
-        }
-        // Older API versions deliver the default embed ID only.
-        if ($embeds === [] && $embedId !== '') {
-            $embeds[] = new FormEmbed($embedId, true, '', []);
-        }
+        // The embeds come from the embeds endpoint, see withEmbeds(). Until they are attached,
+        // the default embed is derived from the form's embed ID.
+        $embeds = $embedId !== '' ? [new FormEmbed($embedId, true, '', [])] : [];
         return new self(
             (string)($data['formId'] ?? ''),
+            '',
             (string)($data['name'] ?? ''),
             (string)($data['state'] ?? ''),
             (string)($data['language'] ?? ''),
@@ -56,6 +51,32 @@ final class Form
             (string)($data['editorLastName'] ?? ''),
             (bool)($data['published'] ?? false),
             $embedId,
+            $embeds,
+        );
+    }
+
+    /**
+     * A copy of the form with the embeds of its parent attached.
+     *
+     * @param list<FormEmbed> $embeds
+     */
+    public function withEmbeds(string $parentId, array $embeds): self
+    {
+        return new self(
+            $this->formId,
+            $parentId,
+            $this->name,
+            $this->state,
+            $this->language,
+            $this->defaultLanguage,
+            $this->created,
+            $this->changed,
+            $this->folderId,
+            $this->folderName,
+            $this->editorFirstName,
+            $this->editorLastName,
+            $this->published,
+            $this->embedId,
             $embeds,
         );
     }

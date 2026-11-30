@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Formcentric\Connect\Api;
 
+use Formcentric\Connect\Api\Model\Embed;
 use Formcentric\Connect\Api\Model\Folder;
 use Formcentric\Connect\Api\Model\Form;
 use Formcentric\Connect\Api\Model\PagedResult;
@@ -45,6 +46,27 @@ class FormcentricCmsApiClient
     public function getFormById(ApiSettings $settings, string $formId): Form
     {
         return Form::fromArray($this->get($settings, 'forms/' . rawurlencode($formId)));
+    }
+
+    /**
+     * @return PagedResult<Embed>
+     */
+    public function getEmbeds(
+        ApiSettings $settings,
+        string $search = '',
+        string $folder = '',
+        int $page = 0,
+        int $size = 100,
+        string $sort = '',
+    ): PagedResult {
+        $data = $this->get($settings, 'embeds', [
+            'search' => $search,
+            'folder' => $folder,
+            'page' => (string)$page,
+            'size' => (string)$size,
+            'sort' => $sort,
+        ]);
+        return PagedResult::fromArray($data, Embed::fromArray(...));
     }
 
     /**

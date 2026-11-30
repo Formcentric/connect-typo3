@@ -7,7 +7,9 @@ namespace Formcentric\Connect\Tests\Unit\Service;
 use Formcentric\Connect\Api\ApiException;
 use Formcentric\Connect\Api\ApiSettings;
 use Formcentric\Connect\Api\FormcentricCmsApiClient;
+use Formcentric\Connect\Api\Model\Embed;
 use Formcentric\Connect\Api\Model\Form;
+use Formcentric\Connect\Api\Model\PagedResult;
 use Formcentric\Connect\Api\NotFoundException;
 use Formcentric\Connect\Configuration\SettingsResolver;
 use Formcentric\Connect\Service\FormcentricConnectService;
@@ -45,6 +47,7 @@ final class FormcentricConnectServiceTest extends UnitTestCase
     {
         $form = Form::fromArray(['formId' => 'f1', 'name' => 'Contact']);
         $this->client->expects(self::once())->method('getFormById')->willReturn($form);
+        $this->stubEmbeds();
 
         self::assertSame('Contact', $this->service->getFormByIdCached($this->settings, 'f1')?->name);
         self::assertSame('Contact', $this->service->getFormByIdCached($this->settings, 'f1')?->name);
@@ -77,8 +80,40 @@ final class FormcentricConnectServiceTest extends UnitTestCase
                 : throw new ApiException('down')
         );
 
+        $this->stubEmbeds();
+
         self::assertNull($this->service->getFormByIdCached($this->settings, 'broken'));
         self::assertSame('ok', $this->service->getFormByIdCached($this->settings, 'ok')?->formId);
+    }
+
+    #[Test]
+    public function embedsOfTheFormsParentAreAttached(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->stubEmbeds(
+            new Embed('embed-default', 'Kontakt', 'parent-1', '', 'design-1', ['*' => 'Oslo'], ['de' => true]),
+            new Embed('embed-dark', 'Kontakt dunkel', 'parent-1', '', 'design-2', ['*' => 'Gotham'], ['de' => true]),
+            new Embed('embed-other', 'Anders', 'parent-2', '', '', [], []),
+        );
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1');
+
+        self::assertSame('parent-1', $form?->parentId);
+        self::assertCount(2, $form->embeds, 'only the embeds of the parent are attached');
+        self::assertTrue($form->embeds[0]->defaultEmbed, 'the default embed is listed first');
+        self::assertSame('Kontakt dunkel', $form->embeds[1]->label);
+    }
+
+    #[Test]
+    public function apiWithoutEmbedsEndpointKeepsTheDerivedEmbed(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']));
+        $this->client->method('getEmbeds')->willThrowException(new NotFoundException('no embeds endpoint'));
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1');
+
+        self::assertCount(1, $form?->embeds);
+        self::assertSame('embed-1', $form->embeds[0]->embedId);
     }
 
     #[Test]
@@ -88,5 +123,11 @@ final class FormcentricConnectServiceTest extends UnitTestCase
 
         self::assertNull($this->service->getFormByIdCached(ApiSettings::create('', ''), 'f1'));
         self::assertNull($this->service->getFormByIdCached($this->settings, ''));
+    }
+
+    private function stubEmbeds(Embed ...$embeds): void
+    {
+        $this->client->method('getEmbeds')
+            ->willReturn(new PagedResult(array_values($embeds), count($embeds), 1, 0, 100));
     }
 }

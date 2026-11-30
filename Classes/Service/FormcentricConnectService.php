@@ -7,9 +7,12 @@ namespace Formcentric\Connect\Service;
 use Formcentric\Connect\Api\ApiException;
 use Formcentric\Connect\Api\ApiSettings;
 use Formcentric\Connect\Api\FormcentricCmsApiClient;
+use Formcentric\Connect\Api\Model\Embed;
 use Formcentric\Connect\Api\Model\Folder;
 use Formcentric\Connect\Api\Model\Form;
+use Formcentric\Connect\Api\Model\FormEmbed;
 use Formcentric\Connect\Api\Model\PagedResult;
+use Formcentric\Connect\Api\NotFoundException;
 use Formcentric\Connect\Configuration\SettingsResolver;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Site\Entity\SiteInterface;
@@ -24,6 +27,8 @@ class FormcentricConnectService
     private const FAILURE_CACHE_LIFETIME = 60;
     private const FAILURE_MARKER = 'unavailable';
     private const PAGE_SIZE = 30;
+    private const EMBEDS_PAGE_SIZE = 100;
+    private const EMBEDS_CACHE_LIFETIME = 60;
 
     public function __construct(
         private readonly FormcentricCmsApiClient $client,
@@ -46,7 +51,10 @@ class FormcentricConnectService
      */
     public function getForms(ApiSettings $settings, string $search, string $folder, int $page, string $sort, ?bool $published): PagedResult
     {
-        return $this->client->getForms($settings, $search, $folder, $page, self::PAGE_SIZE, $sort, $published);
+        $result = $this->client->getForms($settings, $search, $folder, $page, self::PAGE_SIZE, $sort, $published);
+        $embedsById = $this->getEmbedsById($settings);
+        $content = array_values(array_map(fn(Form $form): Form => $this->withEmbeds($form, $embedsById), $result->content));
+        return new PagedResult($content, $result->totalElements, $result->totalPages, $result->number, $result->size);
     }
 
     /**
@@ -59,7 +67,7 @@ class FormcentricConnectService
 
     public function getFormById(ApiSettings $settings, string $formId): Form
     {
-        return $this->client->getFormById($settings, $formId);
+        return $this->withEmbeds($this->client->getFormById($settings, $formId), $this->getEmbedsById($settings));
     }
 
     /**
@@ -81,12 +89,65 @@ class FormcentricConnectService
             return null;
         }
         try {
-            $form = $this->client->getFormById($settings, $formId);
+            $form = $this->getFormById($settings, $formId);
         } catch (ApiException) {
             $cache->set($cacheIdentifier, self::FAILURE_MARKER, [], self::FAILURE_CACHE_LIFETIME);
             return null;
         }
         $cache->set($cacheIdentifier, $form, [], self::FORM_CACHE_LIFETIME);
         return $form;
+    }
+
+    /**
+     * All embeds of the tenant keyed by their ID, loaded page by page and cached briefly.
+     * An API without the embeds endpoint yields an empty list.
+     *
+     * @return array<string, Embed>
+     */
+    private function getEmbedsById(ApiSettings $settings): array
+    {
+        $cache = $this->cacheManager->getCache(self::CACHE_IDENTIFIER);
+        $cacheIdentifier = 'embeds_' . $settings->cacheKey();
+        $cached = $cache->get($cacheIdentifier);
+        if (is_array($cached)) {
+            return $cached;
+        }
+        $embeds = [];
+        $page = 0;
+        try {
+            do {
+                $result = $this->client->getEmbeds($settings, page: $page, size: self::EMBEDS_PAGE_SIZE);
+                foreach ($result->content as $embed) {
+                    $embeds[$embed->id] = $embed;
+                }
+                $page++;
+            } while ($result->hasNext());
+        } catch (NotFoundException) {
+            $embeds = [];
+        }
+        $cache->set($cacheIdentifier, $embeds, [], self::EMBEDS_CACHE_LIFETIME);
+        return $embeds;
+    }
+
+    /**
+     * The form with the embeds of its parent attached, matched via the form's default embed ID.
+     * Without a match the form keeps the embed derived from its embed ID.
+     *
+     * @param array<string, Embed> $embedsById
+     */
+    private function withEmbeds(Form $form, array $embedsById): Form
+    {
+        $defaultEmbed = $form->embedId !== '' ? ($embedsById[$form->embedId] ?? null) : null;
+        if ($defaultEmbed === null) {
+            return $form;
+        }
+        $embeds = [];
+        foreach ($embedsById as $embed) {
+            if ($embed->parentId === $defaultEmbed->parentId) {
+                $embeds[] = FormEmbed::fromEmbed($embed, $embed->id === $form->embedId);
+            }
+        }
+        usort($embeds, static fn(FormEmbed $a, FormEmbed $b): int => (int)$b->defaultEmbed <=> (int)$a->defaultEmbed);
+        return $form->withEmbeds($defaultEmbed->parentId, $embeds);
     }
 }

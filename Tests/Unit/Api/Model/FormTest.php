@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Formcentric\Connect\Tests\Unit\Api\Model;
 
+use Formcentric\Connect\Api\Model\Embed;
 use Formcentric\Connect\Api\Model\Form;
+use Formcentric\Connect\Api\Model\FormEmbed;
 use Formcentric\Connect\Api\Model\PagedResult;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
@@ -47,29 +49,28 @@ final class FormTest extends UnitTestCase
     }
 
     #[Test]
-    public function fromArrayMapsEmbedsWithTheirDesigns(): void
+    public function withEmbedsAttachesTheEmbedsOfTheParent(): void
     {
-        $form = Form::fromArray([
-            'formId' => 'form-1',
-            'embedId' => 'embed-default',
-            'embeds' => [
-                ['embedId' => 'embed-default', 'defaultEmbed' => true, 'designAssigned' => false, 'designId' => 'design-1', 'designLabels' => ['*' => 'Oslo', 'de' => 'Oslo']],
-                ['embedId' => 'embed-dark', 'defaultEmbed' => false, 'designId' => 'design-2', 'designLabels' => ['*' => 'Gotham', 'de' => 'Gotham dunkel']],
-                ['embedId' => ''],
-            ],
+        $form = Form::fromArray(['formId' => 'form-1', 'embedId' => 'embed-default']);
+        $attached = $form->withEmbeds('parent-1', [
+            FormEmbed::fromEmbed(new Embed('embed-default', 'Kontakt', 'parent-1', '2026-01-01T10:00:00Z',
+                'design-1', ['*' => 'Oslo', 'de' => 'Oslo'], ['de' => true]), true),
+            FormEmbed::fromEmbed(new Embed('embed-dark', 'Kontakt dunkel', 'parent-1', '2026-01-02T10:00:00Z',
+                'design-2', ['*' => 'Gotham', 'de' => 'Gotham dunkel'], ['de' => true, 'en' => false]), false),
         ]);
 
-        self::assertCount(2, $form->embeds);
-        self::assertSame('embed-default', $form->defaultEmbed()?->embedId);
-        self::assertSame('Gotham dunkel', $form->findEmbed('embed-dark')?->designLabel('de-DE'));
-        self::assertSame('Gotham', $form->findEmbed('embed-dark')?->designLabel('en'));
-        self::assertSame('design-2', $form->toArray()['embeds'][1]['designId']);
-        self::assertFalse($form->embeds[0]->designAssigned);
-        self::assertTrue($form->embeds[1]->designAssigned);
+        self::assertCount(2, $attached->embeds);
+        self::assertSame('parent-1', $attached->parentId);
+        self::assertSame('embed-default', $attached->defaultEmbed()?->embedId);
+        self::assertSame('Kontakt dunkel', $attached->findEmbed('embed-dark')?->label);
+        self::assertSame('Gotham dunkel', $attached->findEmbed('embed-dark')?->designLabel('de-DE'));
+        self::assertSame('Gotham', $attached->findEmbed('embed-dark')?->designLabel('en'));
+        self::assertSame(['de' => true, 'en' => false], $attached->findEmbed('embed-dark')?->translations);
+        self::assertSame('design-2', $attached->toArray()['embeds'][1]['designId']);
     }
 
     #[Test]
-    public function fromArrayDerivesTheDefaultEmbedFromTheEmbedIdOfOlderApis(): void
+    public function fromArrayDerivesTheDefaultEmbedFromTheEmbedId(): void
     {
         $form = Form::fromArray(['formId' => 'form-1', 'embedId' => 'embed-1']);
 
@@ -83,19 +84,22 @@ final class FormTest extends UnitTestCase
     #[Test]
     public function resolveEmbedPrefersTheStoredEmbedAndFallsBackToTheDefault(): void
     {
-        $form = Form::fromArray([
-            'formId' => 'form-1',
-            'embedId' => 'embed-default',
-            'embeds' => [
-                ['embedId' => 'embed-dark', 'defaultEmbed' => false],
-                ['embedId' => 'embed-default', 'defaultEmbed' => true],
-            ],
+        $form = Form::fromArray(['formId' => 'form-1', 'embedId' => 'embed-default'])->withEmbeds('parent-1', [
+            new FormEmbed('embed-default', true, '', []),
+            new FormEmbed('embed-dark', false, '', []),
         ]);
 
         self::assertSame('embed-dark', $form->resolveEmbed('embed-dark')?->embedId);
         self::assertSame('embed-default', $form->resolveEmbed('')?->embedId);
         self::assertSame('embed-default', $form->resolveEmbed('embed-deleted')?->embedId);
         self::assertNull(Form::fromArray(['formId' => 'form-2'])->resolveEmbed('embed-dark'));
+    }
+
+    #[Test]
+    public function embedPublishedIsDerivedFromTheTranslations(): void
+    {
+        self::assertTrue((new Embed('e', 'l', 'p', '', '', [], ['de' => false, 'en' => true]))->published());
+        self::assertFalse((new Embed('e', 'l', 'p', '', '', [], ['de' => false]))->published());
     }
 
     #[Test]

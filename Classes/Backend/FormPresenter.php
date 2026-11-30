@@ -25,6 +25,7 @@ class FormPresenter
         $uiLocale = $this->getLanguageService()->getLocale()->getName();
         return [
             'formId' => $form->formId,
+            'parentId' => $form->parentId,
             'name' => $form->name,
             'state' => $form->state,
             'stateLabel' => $this->stateLabel($form->state),
@@ -39,6 +40,7 @@ class FormPresenter
             'embeds' => array_map(static fn(FormEmbed $embed): array => [
                 'embedId' => $embed->embedId,
                 'defaultEmbed' => $embed->defaultEmbed,
+                'label' => $embed->label,
                 'designId' => $embed->designId,
                 'designLabel' => $embed->designLabel($uiLocale),
                 'designAssigned' => $embed->designAssigned,

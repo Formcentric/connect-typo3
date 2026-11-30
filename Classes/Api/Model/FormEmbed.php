@@ -12,6 +12,8 @@ final class FormEmbed
     /**
      * @param bool $designAssigned False when the embed uses the tenant's default design, which is then described.
      * @param array<string, string> $designLabels Labels keyed by language, '*' is the fallback.
+     * @param string $label The label as delivered by the API, the editorial label or the variant names.
+     * @param array<string, bool> $translations The languages of all variants, mapped to their published state.
      */
     public function __construct(
         public readonly string $embedId,
@@ -19,6 +21,9 @@ final class FormEmbed
         public readonly string $designId,
         public readonly array $designLabels,
         public readonly bool $designAssigned = true,
+        public readonly string $label = '',
+        public readonly array $translations = [],
+        public readonly string $created = '',
     ) {}
 
     /**
@@ -32,12 +37,33 @@ final class FormEmbed
                 $labels[(string)$language] = $label;
             }
         }
+        $translations = [];
+        foreach (is_array($data['translations'] ?? null) ? $data['translations'] : [] as $language => $published) {
+            $translations[(string)$language] = (bool)$published;
+        }
         return new self(
             (string)($data['embedId'] ?? ''),
             (bool)($data['defaultEmbed'] ?? false),
             (string)($data['designId'] ?? ''),
             $labels,
             (bool)($data['designAssigned'] ?? true),
+            (string)($data['label'] ?? ''),
+            $translations,
+            (string)($data['created'] ?? ''),
+        );
+    }
+
+    public static function fromEmbed(Embed $embed, bool $defaultEmbed): self
+    {
+        return new self(
+            $embed->id,
+            $defaultEmbed,
+            $embed->designId,
+            $embed->designLabels,
+            true,
+            $embed->label,
+            $embed->translations,
+            $embed->created,
         );
     }
 

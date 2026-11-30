@@ -96,6 +96,37 @@ final class FormcentricCmsApiClientTest extends UnitTestCase
     }
 
     #[Test]
+    public function getEmbedsRequestsTheEmbedsEndpointAndMapsTheEmbeds(): void
+    {
+        $urls = [];
+        $requestFactory = $this->requestFactory(function (string $url) use (&$urls): ResponseInterface {
+            $urls[] = $url;
+            return str_contains($url, '/token')
+                ? $this->jsonResponse(['access_token' => 'jwt', 'expires_in' => 300])
+                : $this->jsonResponse(['content' => [[
+                    'id' => 'embed-1',
+                    'label' => 'Kontakt',
+                    'parentId' => 'parent-1',
+                    'created' => '2026-01-01T10:00:00Z',
+                    'designId' => 'design-1',
+                    'designLabels' => ['*' => 'Oslo'],
+                    'translations' => ['de' => true, 'en' => false],
+                ]], 'totalElements' => 1, 'totalPages' => 1, 'number' => 0, 'size' => 100]);
+        });
+
+        $result = $this->client($requestFactory)->getEmbeds($this->settings);
+
+        self::assertSame('https://api.formcentric.dev/cms/embeds?page=0&size=100', $urls[1]);
+        $embed = $result->content[0];
+        self::assertSame('embed-1', $embed->id);
+        self::assertSame('Kontakt', $embed->label);
+        self::assertSame('parent-1', $embed->parentId);
+        self::assertSame('design-1', $embed->designId);
+        self::assertSame(['de' => true, 'en' => false], $embed->translations);
+        self::assertTrue($embed->published());
+    }
+
+    #[Test]
     public function missingFormThrowsNotFoundException(): void
     {
         $requestFactory = $this->requestFactory(fn(string $url): ResponseInterface => str_contains($url, '/token')
