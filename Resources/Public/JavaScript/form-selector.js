@@ -177,13 +177,17 @@ class FormSelector {
     });
     this.list.innerHTML = rows.map(({ form, embed, languages }) => {
       const active = form.formId === currentForm && (embed === null || embed.embedId === currentEmbed);
-      const title = embed !== null && embed.label ? embed.label : form.name;
+      const title = abbreviate(embed !== null && embed.label ? embed.label : form.name);
+      // like the FirstSpirit report entry: the state and all languages of the form
+      const embedLanguages = embed !== null && Array.isArray(embed.languages) && embed.languages.length > 0
+        ? embed.languages.map((language) => language.label).join(', ')
+        : languages;
       return `
       <div class="formcentric-connect-selector__item${active ? ' formcentric-connect-selector__item--active' : ''}" data-form-id="${escapeHtml(form.formId)}" data-embed-id="${escapeHtml(embed?.embedId ?? '')}">
         <div class="formcentric-connect-selector__item-main">
           <div class="formcentric-connect-selector__item-name">${escapeHtml(title)}</div>
           <div class="formcentric-connect-selector__item-meta">
-            ${this.badge(form)} ${escapeHtml(languages)} · ${escapeHtml(form.changed)}${form.folderName ? ' · ' + escapeHtml(form.folderName) : ''}
+            ${this.badge(form)} | ${escapeHtml(embedLanguages)}
           </div>
         </div>
         <button type="button" class="btn btn-default btn-sm t3js-fc-select">${escapeHtml(this.t('selector.select'))}</button>
@@ -303,7 +307,7 @@ class FormSelector {
     } else if (embedFallback) {
       message = `<p class="formcentric-connect-selector__message--warning">${escapeHtml(this.t('selector.embedFallback'))}</p>`;
     }
-    const title = embed !== null && embed.label ? embed.label : form.name;
+    const title = abbreviate(embed !== null && embed.label ? embed.label : form.name);
     this.selectedContainer.innerHTML = `
       <div class="formcentric-connect-selector__card-header">
         <h4 class="formcentric-connect-selector__card-title">${escapeHtml(title)}</h4>
