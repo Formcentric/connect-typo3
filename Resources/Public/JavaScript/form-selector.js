@@ -8,6 +8,8 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => 
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
 
+const abbreviate = (title) => (title.length <= 60 ? title : title.slice(0, 59).trimEnd() + '…');
+
 const STATE_BADGES = {
   'state.published': 'badge-success',
   'state.unpublished.changes': 'badge-warning',
