@@ -37,13 +37,15 @@ class FormPresenter
             'folderName' => $form->folderName,
             'published' => $form->published,
             'embedId' => $form->embedId,
-            'embeds' => array_map(static fn(FormEmbed $embed): array => [
+            'embeds' => array_map(fn(FormEmbed $embed): array => [
                 'embedId' => $embed->embedId,
                 'defaultEmbed' => $embed->defaultEmbed,
                 'label' => $embed->label,
                 'designId' => $embed->designId,
                 'designLabel' => $embed->designLabel($uiLocale),
                 'designAssigned' => $embed->designAssigned,
+                'languages' => $this->languages($embed, $form, $uiLocale),
+                'created' => $embed->created !== '' ? $this->formatDate($embed->created) : '',
             ], $form->embeds),
             'editorUrl' => $settings->formEditUri($form->formId),
         ];
@@ -59,6 +61,41 @@ class FormPresenter
     {
         $timestamp = strtotime($isoDateTime);
         return $timestamp !== false ? BackendUtility::datetime($timestamp) : '';
+    }
+
+    private function formatDate(string $isoDateTime): string
+    {
+        $timestamp = strtotime($isoDateTime);
+        return $timestamp !== false ? BackendUtility::date($timestamp) : '';
+    }
+
+    /**
+     * The languages of all variants of the embed's form with their published state: the form's own
+     * language first, the rest sorted by display name.
+     *
+     * @return list<array{label: string, published: bool}>
+     */
+    private function languages(FormEmbed $embed, Form $form, string $uiLocale): array
+    {
+        $byLabel = [];
+        if ($form->language !== '') {
+            $own = \Locale::getDisplayLanguage($form->language, $uiLocale);
+            $byLabel[$own] = $embed->translations[$form->language] ?? $form->published;
+        }
+        $rest = [];
+        foreach ($embed->translations as $language => $published) {
+            $label = \Locale::getDisplayLanguage((string)$language, $uiLocale);
+            $rest[$label] = ($rest[$label] ?? false) || $published;
+        }
+        ksort($rest);
+        foreach ($rest as $label => $published) {
+            $byLabel[$label] = ($byLabel[$label] ?? false) || $published;
+        }
+        return array_map(
+            static fn(string $label, bool $published): array => ['label' => $label, 'published' => $published],
+            array_keys($byLabel),
+            array_values($byLabel),
+        );
     }
 
     private function getLanguageService(): LanguageService

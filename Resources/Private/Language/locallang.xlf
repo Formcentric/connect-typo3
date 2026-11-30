@@ -81,15 +81,6 @@
             <trans-unit id="label.created" resname="label.created">
                 <source>Created</source>
             </trans-unit>
-            <trans-unit id="label.lastChange" resname="label.lastChange">
-                <source>Changed</source>
-            </trans-unit>
-            <trans-unit id="label.lastEditor" resname="label.lastEditor">
-                <source>Editor</source>
-            </trans-unit>
-            <trans-unit id="label.folder" resname="label.folder">
-                <source>Folder</source>
-            </trans-unit>
             <trans-unit id="label.design" resname="label.design">
                 <source>Design</source>
             </trans-unit>

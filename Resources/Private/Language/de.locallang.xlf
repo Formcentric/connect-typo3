@@ -99,18 +99,6 @@
                 <source>Created</source>
                 <target>Erstellt</target>
             </trans-unit>
-            <trans-unit id="label.lastChange" resname="label.lastChange">
-                <source>Changed</source>
-                <target>Geändert</target>
-            </trans-unit>
-            <trans-unit id="label.lastEditor" resname="label.lastEditor">
-                <source>Editor</source>
-                <target>Bearbeiter</target>
-            </trans-unit>
-            <trans-unit id="label.folder" resname="label.folder">
-                <source>Folder</source>
-                <target>Ordner</target>
-            </trans-unit>
             <trans-unit id="selector.defaultDesign" resname="selector.defaultDesign">
                 <source>Default</source>
                 <target>Standard</target>

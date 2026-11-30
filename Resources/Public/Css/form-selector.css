@@ -45,12 +45,10 @@
     margin: 0;
 }
 
-.formcentric-connect-selector__mono {
-    font-family: var(--typo3-font-family-monospace, monospace);
-    font-size: 0.85em;
-    user-select: text;
-    overflow-wrap: anywhere;
+.formcentric-connect-selector__unpublished {
+    color: var(--typo3-text-color-disabled, #a9aeb9);
 }
+
 
 .formcentric-connect-selector__actions {
     display: flex;

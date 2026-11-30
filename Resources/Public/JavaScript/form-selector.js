@@ -306,15 +306,18 @@ class FormSelector {
     } else if (embed !== null && this.embedLabel(embed) !== '') {
       designRow = escapeHtml(this.embedLabel(embed));
     }
+    // unpublished language variants are grayed out
+    const languages = embed !== null && Array.isArray(embed.languages) && embed.languages.length > 0
+      ? embed.languages.map((language) => language.published
+          ? escapeHtml(language.label)
+          : `<span class="formcentric-connect-selector__unpublished">${escapeHtml(language.label)}</span>`).join(', ')
+      : escapeHtml(form.languageLabel);
     const rows = form.error ? '' : [
-      ['label.status', this.badge(form)],
-      ['label.formLanguage', escapeHtml(form.languageLabel)],
-      ['label.created', escapeHtml(form.created)],
-      ['label.lastChange', escapeHtml(form.changed)],
-      ['label.lastEditor', escapeHtml(form.editorName)],
-      form.folderName ? ['label.folder', escapeHtml(form.folderName)] : null,
+      ['label.formLanguage', languages],
       designRow !== null ? ['label.design', designRow] : null,
-      ['label.embedId', `<span class="formcentric-connect-selector__mono">${escapeHtml(embed?.embedId ?? '')}</span>`],
+      ['label.embedId', escapeHtml(embed?.embedId ?? '')],
+      embed?.created ? ['label.created', escapeHtml(embed.created)] : null,
+      ['label.status', this.badge(form)],
     ].filter(Boolean).map(([key, value]) => `<dt>${escapeHtml(this.t(key))}:</dt><dd>${value}</dd>`).join('');
 
     const editorUrl = form.editorUrl ?? `${this.editorUrl}forms/all/${encodeURIComponent(form.formId)}/create`;
@@ -326,9 +329,10 @@ class FormSelector {
     } else if (embedFallback) {
       message = `<p class="formcentric-connect-selector__message--warning">${escapeHtml(this.t('selector.embedFallback'))}</p>`;
     }
+    const title = embed !== null && embed.label ? embed.label : form.name;
     this.selectedContainer.innerHTML = `
       <div class="formcentric-connect-selector__card-header">
-        <h4 class="formcentric-connect-selector__card-title">${escapeHtml(form.name)}</h4>
+        <h4 class="formcentric-connect-selector__card-title">${escapeHtml(title)}</h4>
       </div>
       ${message}
       ${form.error ? '' : `<dl class="formcentric-connect-selector__details">${rows}</dl>`}
