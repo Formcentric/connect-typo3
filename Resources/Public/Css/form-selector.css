@@ -49,6 +49,11 @@
     color: var(--typo3-text-color-disabled, #a9aeb9);
 }
 
+/* TYPO3 aligns badges "middle", next to text they belong on the baseline */
+.formcentric-connect-selector .badge {
+    vertical-align: baseline;
+}
+
 
 .formcentric-connect-selector__actions {
     display: flex;
