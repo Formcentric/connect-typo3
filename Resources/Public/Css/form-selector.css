@@ -32,7 +32,7 @@
 .formcentric-connect-selector__details {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 4px 16px;
+    gap: 4px 24px;
     margin: 0 0 8px;
 }
 
@@ -52,6 +52,11 @@
 /* TYPO3 aligns badges "middle", next to text they belong on the baseline */
 .formcentric-connect-selector .badge {
     vertical-align: baseline;
+}
+
+/* outdent the badge by its padding and border so its text aligns with the other values */
+.formcentric-connect-selector__details .badge {
+    margin-inline-start: calc(-1 * var(--typo3-badge-padding-x) - 1px);
 }
 
 

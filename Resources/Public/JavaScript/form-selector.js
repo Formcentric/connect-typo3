@@ -189,7 +189,7 @@ class FormSelector {
         <div class="formcentric-connect-selector__item-main">
           <div class="formcentric-connect-selector__item-name">${escapeHtml(title)}</div>
           <div class="formcentric-connect-selector__item-meta">
-            ${this.badge(form)} | ${escapeHtml(embedLanguages)}
+            ${escapeHtml(form.stateLabel)} | ${escapeHtml(embedLanguages)}
           </div>
         </div>
         <button type="button" class="btn btn-default btn-sm t3js-fc-select">${escapeHtml(this.t('selector.select'))}</button>
