@@ -66,7 +66,7 @@ final class FormPreviewRenderer extends StandardContentPreviewRenderer
         }
 
         return '<p><strong>' . htmlspecialchars($title) . '</strong>'
-            . '<span class="badge ' . $badgeClass . '" style="margin-left: 0.75em;">'
+            . '<span class="badge ' . $badgeClass . '" style="margin-left: 0.75em; vertical-align: baseline;">'
             . htmlspecialchars($presented['stateLabel']) . '</span></p>'
             . $noEmbed
             . $rows
