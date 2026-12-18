@@ -127,6 +127,44 @@ final class FormcentricCmsApiClientTest extends UnitTestCase
     }
 
     #[Test]
+    public function getEmbedByIdRequestsTheSingleEmbedEndpoint(): void
+    {
+        $urls = [];
+        $requestFactory = $this->requestFactory(function (string $url) use (&$urls): ResponseInterface {
+            $urls[] = $url;
+            return str_contains($url, '/token')
+                ? $this->jsonResponse(['access_token' => 'jwt', 'expires_in' => 300])
+                : $this->jsonResponse(['id' => 'embed-1', 'label' => 'Kontakt', 'parentId' => 'parent-1', 'translations' => ['de' => true]]);
+        });
+
+        $embed = $this->client($requestFactory)->getEmbedById($this->settings, 'embed-1');
+
+        self::assertSame('https://api.formcentric.dev/cms/embeds/embed-1', $urls[1]);
+        self::assertSame('parent-1', $embed->parentId);
+    }
+
+    #[Test]
+    public function pagingIsReadFromTotalAndPageable(): void
+    {
+        $requestFactory = $this->requestFactory(fn(string $url): ResponseInterface => str_contains($url, '/token')
+            ? $this->jsonResponse(['access_token' => 'jwt', 'expires_in' => 300])
+            : $this->jsonResponse([
+                'content' => [['id' => 'embed-1']],
+                'pageable' => ['paged' => true, 'pageNumber' => 1, 'pageSize' => 1],
+                'total' => 3,
+                'size' => 1,
+                'totalPages' => 3,
+                'numberOfElements' => 1,
+            ]));
+
+        $result = $this->client($requestFactory)->getEmbeds($this->settings, page: 1, size: 1);
+
+        self::assertSame(3, $result->totalElements);
+        self::assertSame(1, $result->number);
+        self::assertTrue($result->hasNext());
+    }
+
+    #[Test]
     public function missingFormThrowsNotFoundException(): void
     {
         $requestFactory = $this->requestFactory(fn(string $url): ResponseInterface => str_contains($url, '/token')

@@ -31,7 +31,7 @@ final class FormPreviewRenderer extends StandardContentPreviewRenderer
         }
 
         $settings = $this->service->settingsForPage((int)($record['pid'] ?? 0));
-        $form = $this->service->getFormByIdCached($settings, $formId);
+        $form = $this->service->getFormByIdCached($settings, $formId, $storedEmbedId);
         if ($form === null) {
             return '<p><strong>' . htmlspecialchars($storedName) . '</strong></p>'
                 . '<p class="text-body-secondary">' . htmlspecialchars($this->translate('preview.unavailable')) . '</p>';

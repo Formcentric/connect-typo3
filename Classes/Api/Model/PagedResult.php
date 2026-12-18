@@ -34,7 +34,7 @@ final class PagedResult
         $pageable = is_array($data['pageable'] ?? null) ? $data['pageable'] : [];
         return new self(
             $content,
-            (int)($data['totalElements'] ?? count($content)),
+            (int)($data['total'] ?? $data['totalElements'] ?? count($content)),
             (int)($data['totalPages'] ?? 1),
             (int)($data['number'] ?? $pageable['pageNumber'] ?? 0),
             (int)($data['size'] ?? count($content)),

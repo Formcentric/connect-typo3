@@ -69,6 +69,11 @@ class FormcentricCmsApiClient
         return PagedResult::fromArray($data, Embed::fromArray(...));
     }
 
+    public function getEmbedById(ApiSettings $settings, string $embedId): Embed
+    {
+        return Embed::fromArray($this->get($settings, 'embeds/' . rawurlencode($embedId)));
+    }
+
     /**
      * @return PagedResult<Folder>
      */

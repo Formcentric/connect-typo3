@@ -96,9 +96,9 @@ final class FormcentricConnectServiceTest extends UnitTestCase
             new Embed('embed-other', 'Anders', 'parent-2', '', '', [], []),
         );
 
-        $form = $this->service->getFormByIdCached($this->settings, 'f1');
+        $form = $this->service->getFormById($this->settings, 'f1');
 
-        self::assertSame('parent-1', $form?->parentId);
+        self::assertSame('parent-1', $form->parentId);
         self::assertCount(2, $form->embeds, 'only the embeds of the parent are attached');
         self::assertTrue($form->embeds[0]->defaultEmbed, 'the default embed is listed first');
         self::assertSame('Kontakt dunkel', $form->embeds[1]->label);
@@ -109,6 +109,60 @@ final class FormcentricConnectServiceTest extends UnitTestCase
     {
         $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']));
         $this->client->method('getEmbeds')->willThrowException(new NotFoundException('no embeds endpoint'));
+
+        $form = $this->service->getFormById($this->settings, 'f1');
+
+        self::assertCount(1, $form->embeds);
+        self::assertSame('embed-1', $form->embeds[0]->embedId);
+    }
+
+    #[Test]
+    public function renderingLoadsTheDefaultAndTheStoredEmbedSingly(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->client->expects(self::never())->method('getEmbeds');
+        $this->stubEmbedsById(
+            new Embed('embed-default', 'Kontakt', 'parent-1', '', 'design-1', [], ['de' => true]),
+            new Embed('embed-dark', 'Kontakt dunkel', 'parent-1', '', 'design-2', [], ['de' => true]),
+        );
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1', 'embed-dark');
+
+        self::assertSame('parent-1', $form?->parentId);
+        self::assertSame('embed-dark', $form->resolveEmbed('embed-dark')?->embedId);
+        self::assertSame('Kontakt dunkel', $form->resolveEmbed('embed-dark')?->label);
+    }
+
+    #[Test]
+    public function storedEmbedOfAnotherFormFallsBackToTheDefaultEmbed(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->stubEmbedsById(
+            new Embed('embed-default', 'Kontakt', 'parent-1', '', '', [], []),
+            new Embed('embed-other', 'Anders', 'parent-2', '', '', [], []),
+        );
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1', 'embed-other');
+
+        self::assertSame('embed-default', $form?->resolveEmbed('embed-other')?->embedId);
+    }
+
+    #[Test]
+    public function deletedStoredEmbedFallsBackToTheDefaultEmbed(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->stubEmbedsById(new Embed('embed-default', 'Kontakt', 'parent-1', '', '', [], []));
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1', 'embed-deleted');
+
+        self::assertSame('embed-default', $form?->resolveEmbed('embed-deleted')?->embedId);
+    }
+
+    #[Test]
+    public function missingDefaultEmbedKeepsTheDerivedEmbed(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']));
+        $this->stubEmbedsById();
 
         $form = $this->service->getFormByIdCached($this->settings, 'f1');
 
@@ -123,6 +177,17 @@ final class FormcentricConnectServiceTest extends UnitTestCase
 
         self::assertNull($this->service->getFormByIdCached(ApiSettings::create('', ''), 'f1'));
         self::assertNull($this->service->getFormByIdCached($this->settings, ''));
+    }
+
+    private function stubEmbedsById(Embed ...$embeds): void
+    {
+        $byId = [];
+        foreach ($embeds as $embed) {
+            $byId[$embed->id] = $embed;
+        }
+        $this->client->method('getEmbedById')->willReturnCallback(
+            static fn(ApiSettings $settings, string $embedId): Embed => $byId[$embedId] ?? throw new NotFoundException('missing')
+        );
     }
 
     private function stubEmbeds(Embed ...$embeds): void
