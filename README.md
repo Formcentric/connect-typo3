@@ -57,7 +57,7 @@ the design next to the form name. An embed without a design of its own uses the 
 design and is marked as such. Published forms are rendered in the frontend with the selected embed; an embed that
 was deleted in Formcentric falls back to the form's default embed. Unpublished forms and forms for
 which Formcentric provides no embed ID show a notice to logged-in backend users and nothing to
-visitors; the selector flags such forms.
+visitors. The selector does not offer forms without embed ID.
 
 ## Troubleshooting
 

@@ -47,14 +47,18 @@ class FormcentricConnectService
     }
 
     /**
+     * The forms for the selector. Forms without embed ID cannot be embedded and are left out.
+     *
      * @return PagedResult<Form>
      */
     public function getForms(ApiSettings $settings, string $search, string $folder, int $page, string $sort, ?bool $published): PagedResult
     {
         $result = $this->client->getForms($settings, $search, $folder, $page, self::PAGE_SIZE, $sort, $published);
+        $embeddable = array_values(array_filter($result->content, static fn(Form $form): bool => $form->embedId !== ''));
         $embedsById = $this->getEmbedsById($settings);
-        $content = array_values(array_map(fn(Form $form): Form => $this->withEmbeds($form, $embedsById), $result->content));
-        return new PagedResult($content, $result->totalElements, $result->totalPages, $result->number, $result->size);
+        $content = array_map(fn(Form $form): Form => $this->withEmbeds($form, $embedsById), $embeddable);
+        $total = $result->totalElements - (count($result->content) - count($embeddable));
+        return new PagedResult($content, $total, $result->totalPages, $result->number, $result->size);
     }
 
     /**

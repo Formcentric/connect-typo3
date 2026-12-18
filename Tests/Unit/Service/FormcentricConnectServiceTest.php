@@ -105,6 +105,21 @@ final class FormcentricConnectServiceTest extends UnitTestCase
     }
 
     #[Test]
+    public function formsWithoutEmbedIdAreLeftOutOfTheList(): void
+    {
+        $this->client->method('getForms')->willReturn(new PagedResult([
+            Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']),
+            Form::fromArray(['formId' => 'f2']),
+        ], 2, 1, 0, 30));
+        $this->stubEmbeds(new Embed('embed-1', 'Kontakt', 'parent-1', '', '', [], ['de' => true]));
+
+        $result = $this->service->getForms($this->settings, '', '', 0, '', null);
+
+        self::assertSame(['f1'], array_map(static fn(Form $form): string => $form->formId, $result->content));
+        self::assertSame(1, $result->totalElements);
+    }
+
+    #[Test]
     public function apiWithoutEmbedsEndpointKeepsTheDerivedEmbed(): void
     {
         $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']));
