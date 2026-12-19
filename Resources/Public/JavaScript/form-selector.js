@@ -180,7 +180,7 @@ class FormSelector {
     this.list.innerHTML = rows.map(({ form, embed, languages }) => {
       const active = form.formId === currentForm && (embed === null || embed.embedId === currentEmbed);
       const title = abbreviate(embed !== null && embed.label ? embed.label : form.name);
-      // like the FirstSpirit report entry: the state and all languages of the form
+      // languages of the embed, the form's languages without one
       const embedLanguages = embed !== null && Array.isArray(embed.languages) && embed.languages.length > 0
         ? embed.languages.map((language) => language.label).join(', ')
         : languages;

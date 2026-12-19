@@ -120,6 +120,31 @@ final class FormcentricConnectServiceTest extends UnitTestCase
     }
 
     #[Test]
+    public function failingEmbedLookupKeepsTheLoadedForm(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1', 'published' => false]));
+        $this->client->method('getEmbedById')->willThrowException(new ApiException('bad request'));
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1', 'embed-2');
+
+        self::assertNotNull($form);
+        self::assertFalse($form->published);
+        self::assertSame('embed-1', $form->resolveEmbed('embed-2')?->embedId);
+    }
+
+    #[Test]
+    public function embedsPagingStopsAtTheTotalPages(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']));
+        $this->client->expects(self::exactly(3))->method('getEmbeds')
+            ->willReturn(new PagedResult([new Embed('embed-1', 'Kontakt', 'parent-1', '', '', [], [])], 300, 3, 0, 100));
+
+        $form = $this->service->getFormById($this->settings, 'f1');
+
+        self::assertSame('parent-1', $form->parentId);
+    }
+
+    #[Test]
     public function apiWithoutEmbedsEndpointKeepsTheDerivedEmbed(): void
     {
         $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']));

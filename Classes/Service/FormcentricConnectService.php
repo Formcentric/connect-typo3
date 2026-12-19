@@ -29,6 +29,7 @@ class FormcentricConnectService
     private const PAGE_SIZE = 30;
     private const EMBEDS_PAGE_SIZE = 100;
     private const EMBEDS_CACHE_LIFETIME = 60;
+    private const EMBEDS_MAX_PAGES = 100;
 
     public function __construct(
         private readonly FormcentricCmsApiClient $client,
@@ -126,7 +127,7 @@ class FormcentricConnectService
                     $embeds[$embed->id] = $embed;
                 }
                 $page++;
-            } while ($result->hasNext());
+            } while ($result->content !== [] && $page < $result->totalPages && $page < self::EMBEDS_MAX_PAGES);
         } catch (NotFoundException) {
             $embeds = [];
         }
@@ -161,7 +162,7 @@ class FormcentricConnectService
         }
         try {
             return $this->client->getEmbedById($settings, $embedId);
-        } catch (NotFoundException) {
+        } catch (ApiException) {
             return null;
         }
     }
