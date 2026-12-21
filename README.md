@@ -70,3 +70,7 @@ backend users and nothing to visitors. The selector does not offer forms without
 ## Support
 
 https://www.formcentric.com
+
+## License
+
+GPL-2.0-or-later, see [LICENSE](LICENSE).
