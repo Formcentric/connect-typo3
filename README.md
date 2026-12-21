@@ -52,11 +52,12 @@ get the allowances for the Formcentric hosts from the extension.
 ## Usage
 
 Add *Formcentric Form* to a page, pick a form in the selector and save. The selector lists one row
-per embed: a form with several embeds in Formcentric (one per design) appears once per embed, with
-the design next to the form name. Published forms are rendered in the frontend with the selected
-embed; an embed that was deleted in Formcentric falls back to the form's default embed. Unpublished
-forms and forms for which Formcentric provides no embed ID show a notice to logged-in backend users
-and nothing to visitors. The selector does not offer forms without embed ID.
+per embed: a form with several embeds in Formcentric (one per design) appears once per embed,
+titled with the embed's label; the design is shown in the details of the selected form. Published
+forms are rendered in the frontend with the selected embed; an embed that was deleted in Formcentric
+falls back to the form's default embed, a form that was deleted is no longer rendered. Unpublished
+forms, deleted forms and forms for which Formcentric provides no embed ID show a notice to logged-in
+backend users and nothing to visitors. The selector does not offer forms without embed ID.
 
 ## Troubleshooting
 

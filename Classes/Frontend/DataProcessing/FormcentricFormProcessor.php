@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Formcentric\Connect\Frontend\DataProcessing;
 
+use Formcentric\Connect\Api\NotFoundException;
 use Formcentric\Connect\Service\FormcentricConnectService;
 use TYPO3\CMS\Core\Cache\CacheDataCollectorInterface;
 use TYPO3\CMS\Core\Context\Context;
@@ -40,17 +41,24 @@ final class FormcentricFormProcessor implements DataProcessorInterface
         $site = $request->getAttribute('site');
         $settings = $this->service->settingsForSite($site instanceof SiteInterface ? $site : null);
 
-        $form = $formId !== '' ? $this->service->getFormByIdCached($settings, $formId, $storedEmbedId) : null;
+        $form = null;
+        $deleted = false;
+        try {
+            $form = $formId !== '' ? $this->service->getFormByIdCached($settings, $formId, $storedEmbedId) : null;
+        } catch (NotFoundException) {
+            $deleted = true;
+        }
         // Without a reachable API the stored embed ID is used as is.
-        $embedId = $form !== null ? ($form->resolveEmbed($storedEmbedId)?->embedId ?? '') : $storedEmbedId;
-        $published = $form?->published ?? ($storedEmbedId !== '');
+        $embedId = $deleted ? '' : ($form !== null ? ($form->resolveEmbed($storedEmbedId)?->embedId ?? '') : $storedEmbedId);
+        $published = !$deleted && ($form?->published ?? ($storedEmbedId !== ''));
+        $reason = $deleted ? 'not_found' : ($published ? 'no_embed' : 'unpublished');
 
         $processedData['form'] = [
             'formId' => $formId,
             'name' => $form?->name ?? $storedName,
             'embedId' => $embedId,
             'published' => $published,
-            'reason' => $published ? 'no_embed' : 'unpublished',
+            'reason' => $reason,
             'available' => $form !== null,
             'preview' => (bool)$this->context->getPropertyFromAspect('backend.user', 'isLoggedIn', false),
             'editorUrl' => $formId !== '' ? $settings->formEditUri($formId) : '',

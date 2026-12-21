@@ -70,7 +70,7 @@
                 <source>Default</source>
             </trans-unit>
             <trans-unit id="selector.embedFallback" resname="selector.embedFallback">
-                <source>The selected embed no longer exists in Formcentric. The default embed of the form is used, save to confirm.</source>
+                <source>The selected embed no longer exists in Formcentric. The default embed of the form is used until another one is selected.</source>
             </trans-unit>
             <trans-unit id="label.status" resname="label.status">
                 <source>Status</source>
@@ -128,6 +128,12 @@
             </trans-unit>
             <trans-unit id="notice.noEmbed.text" resname="notice.noEmbed.text">
                 <source>Open the form in Formcentric, check its embed settings and publish it again so it can be displayed here.</source>
+            </trans-unit>
+            <trans-unit id="notice.notFound.title" resname="notice.notFound.title">
+                <source>This form no longer exists in Formcentric.</source>
+            </trans-unit>
+            <trans-unit id="notice.notFound.text" resname="notice.notFound.text">
+                <source>Select another form for this content element or remove it.</source>
             </trans-unit>
             <trans-unit id="notice.openInFormcentric" resname="notice.openInFormcentric">
                 <source>Open in Formcentric</source>

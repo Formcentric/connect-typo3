@@ -26,6 +26,7 @@ class FormcentricConnectService
     private const FORM_CACHE_LIFETIME = 300;
     private const FAILURE_CACHE_LIFETIME = 60;
     private const FAILURE_MARKER = 'unavailable';
+    private const NOT_FOUND_MARKER = 'not_found';
     private const PAGE_SIZE = 30;
     private const EMBEDS_PAGE_SIZE = 100;
     private const EMBEDS_CACHE_LIFETIME = 60;
@@ -48,7 +49,8 @@ class FormcentricConnectService
     }
 
     /**
-     * The forms for the selector. Forms without embed ID cannot be embedded and are left out.
+     * The forms for the selector. Forms without embed ID cannot be embedded and are left out; the total
+     * still counts them and `excluded` gives their number on this page.
      *
      * @return PagedResult<Form>
      */
@@ -58,8 +60,14 @@ class FormcentricConnectService
         $embeddable = array_values(array_filter($result->content, static fn(Form $form): bool => $form->embedId !== ''));
         $embedsById = $this->getEmbedsById($settings);
         $content = array_map(fn(Form $form): Form => $this->withEmbeds($form, $embedsById), $embeddable);
-        $total = $result->totalElements - (count($result->content) - count($embeddable));
-        return new PagedResult($content, $total, $result->totalPages, $result->number, $result->size);
+        return new PagedResult(
+            $content,
+            $result->totalElements,
+            $result->totalPages,
+            $result->number,
+            $result->size,
+            count($result->content) - count($embeddable),
+        );
     }
 
     /**
@@ -70,15 +78,33 @@ class FormcentricConnectService
         return $this->client->getFolders($settings, $search);
     }
 
-    public function getFormById(ApiSettings $settings, string $formId): Form
+    /**
+     * The form with the embeds of its parent. The given embed is loaded on its own when the embeds
+     * listing does not contain it, so that a newly created embed is not mistaken for a deleted one.
+     *
+     * @throws NotFoundException when the form does not exist
+     * @throws ApiException when the form or the given embed cannot be loaded
+     */
+    public function getFormById(ApiSettings $settings, string $formId, string $embedId = ''): Form
     {
-        return $this->withEmbeds($this->client->getFormById($settings, $formId), $this->getEmbedsById($settings));
+        $form = $this->withEmbeds($this->client->getFormById($settings, $formId), $this->getEmbedsById($settings));
+        if ($embedId === '' || $form->findEmbed($embedId) !== null) {
+            return $form;
+        }
+        $embed = $this->findEmbed($settings, $embedId);
+        if ($embed === null || ($form->parentId !== '' && $embed->parentId !== $form->parentId)) {
+            return $form;
+        }
+        return $form->withEmbeds($form->parentId, [...$form->embeds, FormEmbed::fromEmbed($embed, false)]);
     }
 
     /**
      * Cached lookup for rendering. The form carries its default embed and the given embed while that
      * belongs to the same form. Returns null when the form cannot be loaded; such failures are
-     * cached briefly so that an unreachable API does not delay every rendering.
+     * cached briefly so that an unreachable API does not delay every rendering. An embed that
+     * cannot be loaded keeps its ID, so that a failed request does not change the rendered design.
+     *
+     * @throws NotFoundException when the form no longer exists
      */
     public function getFormByIdCached(ApiSettings $settings, string $formId, string $embedId = ''): ?Form
     {
@@ -94,13 +120,21 @@ class FormcentricConnectService
         if ($cached === self::FAILURE_MARKER) {
             return null;
         }
+        if ($cached === self::NOT_FOUND_MARKER) {
+            throw new NotFoundException(sprintf('Form %s no longer exists in Formcentric.', $formId), 1766300001);
+        }
         try {
-            $form = $this->withStoredEmbed($settings, $this->client->getFormById($settings, $formId), $embedId);
+            $form = $this->client->getFormById($settings, $formId);
+        } catch (NotFoundException $e) {
+            $cache->set($cacheIdentifier, self::NOT_FOUND_MARKER, [], self::FORM_CACHE_LIFETIME);
+            throw $e;
         } catch (ApiException) {
             $cache->set($cacheIdentifier, self::FAILURE_MARKER, [], self::FAILURE_CACHE_LIFETIME);
             return null;
         }
-        $cache->set($cacheIdentifier, $form, [], self::FORM_CACHE_LIFETIME);
+        $complete = true;
+        $form = $this->withStoredEmbed($settings, $form, $embedId, $complete);
+        $cache->set($cacheIdentifier, $form, [], $complete ? self::FORM_CACHE_LIFETIME : self::FAILURE_CACHE_LIFETIME);
         return $form;
     }
 
@@ -120,41 +154,72 @@ class FormcentricConnectService
         }
         $embeds = [];
         $page = 0;
-        try {
-            do {
+        do {
+            try {
                 $result = $this->client->getEmbeds($settings, page: $page, size: self::EMBEDS_PAGE_SIZE);
-                foreach ($result->content as $embed) {
+            } catch (NotFoundException) {
+                // without the endpoint there are no embeds, past the last page the loaded ones stay
+                break;
+            }
+            foreach ($result->content as $embed) {
+                if ($embed->id !== '') {
                     $embeds[$embed->id] = $embed;
                 }
-                $page++;
-            } while ($result->content !== [] && $page < $result->totalPages && $page < self::EMBEDS_MAX_PAGES);
-        } catch (NotFoundException) {
-            $embeds = [];
-        }
+            }
+            $page++;
+        } while ($result->content !== [] && $page < $result->totalPages && $page < self::EMBEDS_MAX_PAGES);
         $cache->set($cacheIdentifier, $embeds, [], self::EMBEDS_CACHE_LIFETIME);
         return $embeds;
     }
 
     /**
      * The form with its default embed and the given embed attached, each loaded on its own. The given
-     * embed is left out when it belongs to another form. Without a default embed the form is unchanged.
+     * embed is left out when it belongs to another form or no longer exists. An embed that cannot be
+     * loaded is kept by its ID without design details, and `$complete` turns false.
      */
-    private function withStoredEmbed(ApiSettings $settings, Form $form, string $embedId): Form
+    private function withStoredEmbed(ApiSettings $settings, Form $form, string $embedId, bool &$complete): Form
     {
-        $defaultEmbed = $this->findEmbed($settings, $form->embedId);
-        if ($defaultEmbed === null) {
-            return $form;
+        $defaultEmbed = $this->tryFindEmbed($settings, $form->embedId, $complete);
+        $storedEmbed = null;
+        $storedUnavailable = false;
+        if ($embedId !== '' && $embedId !== $form->embedId) {
+            $loaded = true;
+            $storedEmbed = $this->tryFindEmbed($settings, $embedId, $loaded);
+            $storedUnavailable = !$loaded;
+            $complete = $complete && $loaded;
         }
-        $embeds = [FormEmbed::fromEmbed($defaultEmbed, true)];
-        if ($embedId !== '' && $embedId !== $defaultEmbed->id) {
-            $storedEmbed = $this->findEmbed($settings, $embedId);
-            if ($storedEmbed !== null && $storedEmbed->parentId === $defaultEmbed->parentId) {
-                $embeds[] = FormEmbed::fromEmbed($storedEmbed, false);
-            }
+
+        $embeds = $defaultEmbed !== null
+            ? [FormEmbed::fromEmbed($defaultEmbed, true)]
+            : $form->embeds;
+        if ($storedUnavailable) {
+            $embeds[] = new FormEmbed($embedId, false, '', []);
+        } elseif ($storedEmbed !== null
+            && ($defaultEmbed === null || ($defaultEmbed->parentId !== '' && $storedEmbed->parentId === $defaultEmbed->parentId))) {
+            // without the default embed the stored embed cannot be checked and is trusted
+            $embeds[] = FormEmbed::fromEmbed($storedEmbed, false);
         }
-        return $form->withEmbeds($defaultEmbed->parentId, $embeds);
+        return $form->withEmbeds($defaultEmbed?->parentId ?? $form->parentId, $embeds);
     }
 
+    /**
+     * The embed, null when it does not exist or cannot be loaded; `$loaded` turns false for the latter.
+     */
+    private function tryFindEmbed(ApiSettings $settings, string $embedId, bool &$loaded): ?Embed
+    {
+        try {
+            return $this->findEmbed($settings, $embedId);
+        } catch (ApiException) {
+            $loaded = false;
+            return null;
+        }
+    }
+
+    /**
+     * The embed, null when it does not exist.
+     *
+     * @throws ApiException when the embed cannot be loaded
+     */
     private function findEmbed(ApiSettings $settings, string $embedId): ?Embed
     {
         if ($embedId === '') {
@@ -162,7 +227,7 @@ class FormcentricConnectService
         }
         try {
             return $this->client->getEmbedById($settings, $embedId);
-        } catch (ApiException) {
+        } catch (NotFoundException) {
             return null;
         }
     }
@@ -178,6 +243,10 @@ class FormcentricConnectService
         $defaultEmbed = $form->embedId !== '' ? ($embedsById[$form->embedId] ?? null) : null;
         if ($defaultEmbed === null) {
             return $form;
+        }
+        if ($defaultEmbed->parentId === '') {
+            // embeds without parent cannot be matched to a form
+            return $form->withEmbeds('', [FormEmbed::fromEmbed($defaultEmbed, true)]);
         }
         $embeds = [];
         foreach ($embedsById as $embed) {

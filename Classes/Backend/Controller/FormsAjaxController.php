@@ -58,6 +58,7 @@ final class FormsAjaxController implements LoggerAwareInterface
         return new JsonResponse([
             'content' => array_map(fn(Form $form): array => $this->presenter->present($form, $settings), $result->content),
             'totalElements' => $result->totalElements,
+            'excluded' => $result->excluded,
             'totalPages' => $result->totalPages,
             'number' => $result->number,
             'hasNext' => $result->hasNext(),
@@ -77,7 +78,7 @@ final class FormsAjaxController implements LoggerAwareInterface
         }
 
         try {
-            $form = $this->service->getFormById($settings, $formId);
+            $form = $this->service->getFormById($settings, $formId, (string)($query['embedId'] ?? ''));
         } catch (NotFoundException) {
             return $this->error(404, 'notFound');
         } catch (ApiException $e) {

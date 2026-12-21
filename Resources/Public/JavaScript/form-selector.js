@@ -10,6 +10,9 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => 
 
 const abbreviate = (title) => (title.length <= 60 ? title : title.slice(0, 59).trimEnd() + '…');
 
+/** Pages loaded in a row while each adds no form, so that one click does not page through everything. */
+const MAX_EMPTY_PAGES = 10;
+
 const STATE_BADGES = {
   'state.published': 'badge-success',
   'state.unpublished.changes': 'badge-warning',
@@ -136,14 +139,24 @@ class FormSelector {
     if (reset) {
       this.page = 0;
       this.items = [];
+      this.excluded = 0;
       this.list.innerHTML = `<div class="formcentric-connect-selector__message">…</div>`;
     }
     try {
-      const data = await this.request('formcentric_connect_forms', { ...this.filter, page: this.page });
-      this.items = this.items.concat(data.content);
-      this.hasNext = data.hasNext;
-      this.page += 1;
-      this.count.textContent = this.t('selector.resultCount', data.totalElements);
+      // a page whose forms all lack an embed ID adds nothing, the following pages are loaded instead
+      const itemsBefore = this.items.length;
+      let data;
+      let requests = 0;
+      do {
+        data = await this.request('formcentric_connect_forms', { ...this.filter, page: this.page });
+        this.items = this.items.concat(data.content);
+        this.excluded += data.excluded ?? 0;
+        this.hasNext = data.hasNext;
+        this.page += 1;
+        requests += 1;
+      } while (this.items.length === itemsBefore && this.hasNext && requests < MAX_EMPTY_PAGES);
+      // forms without embed ID are counted as soon as their page is loaded
+      this.count.textContent = this.t('selector.resultCount', Math.max(0, data.totalElements - this.excluded));
       this.renderList();
     } catch (error) {
       const detail = await this.errorDetail(error);
@@ -218,7 +231,7 @@ class FormSelector {
    */
   async select(form, embedId) {
     try {
-      const detail = await this.request('formcentric_connect_form', { formId: form.formId });
+      const detail = await this.request('formcentric_connect_form', { formId: form.formId, embedId });
       const embed = (embedId !== '' ? this.embeds(detail).find((candidate) => candidate.embedId === embedId) : null)
         ?? this.defaultEmbed(detail);
       this.setValue(detail.formId, embed?.embedId ?? '', detail.name);
@@ -266,7 +279,7 @@ class FormSelector {
       return;
     }
     try {
-      const form = await this.request('formcentric_connect_form', { formId });
+      const form = await this.request('formcentric_connect_form', { formId, embedId: this.inputs.embedId.value });
       this.renderSelected(form);
     } catch (error) {
       const message = error?.response?.status === 404 ? this.t('selector.notFound') : this.t('selector.error');
@@ -281,8 +294,9 @@ class FormSelector {
       return;
     }
     const embed = form.error ? null : this.selectedEmbed(form);
+    // a stored embed stays as it is, the frontend falls back to the default embed on its own
     const embedFallback = embed !== null && this.inputs.embedId.value !== '' && this.inputs.embedId.value !== embed.embedId;
-    if (embed !== null && this.inputs.embedId.value !== embed.embedId) {
+    if (embed !== null && this.inputs.embedId.value === '') {
       this.inputs.embedId.value = embed.embedId;
     }
     const designRow = embed !== null && embed.designLabel ? escapeHtml(embed.designLabel) : null;

@@ -104,8 +104,8 @@
                 <target>Standard</target>
             </trans-unit>
             <trans-unit id="selector.embedFallback" resname="selector.embedFallback">
-                <source>The selected embed no longer exists in Formcentric. The default embed of the form is used, save to confirm.</source>
-                <target>Das ausgewählte Embed existiert in Formcentric nicht mehr. Es wird das Standard-Embed des Formulars verwendet, zum Übernehmen speichern.</target>
+                <source>The selected embed no longer exists in Formcentric. The default embed of the form is used until another one is selected.</source>
+                <target>Das ausgewählte Embed existiert in Formcentric nicht mehr. Bis ein anderes ausgewählt wird, wird das Standard-Embed des Formulars verwendet.</target>
             </trans-unit>
             <trans-unit id="label.design" resname="label.design">
                 <source>Design</source>
@@ -170,6 +170,14 @@
             <trans-unit id="notice.noEmbed.text" resname="notice.noEmbed.text">
                 <source>Open the form in Formcentric, check its embed settings and publish it again so it can be displayed here.</source>
                 <target>Öffnen Sie das Formular in Formcentric, prüfen Sie die Einbettungseinstellungen und veröffentlichen Sie es erneut, damit es hier angezeigt werden kann.</target>
+            </trans-unit>
+            <trans-unit id="notice.notFound.title" resname="notice.notFound.title">
+                <source>This form no longer exists in Formcentric.</source>
+                <target>Dieses Formular existiert in Formcentric nicht mehr.</target>
+            </trans-unit>
+            <trans-unit id="notice.notFound.text" resname="notice.notFound.text">
+                <source>Select another form for this content element or remove it.</source>
+                <target>Wählen Sie für dieses Inhaltselement ein anderes Formular aus oder entfernen Sie es.</target>
             </trans-unit>
             <trans-unit id="notice.openInFormcentric" resname="notice.openInFormcentric">
                 <source>Open in Formcentric</source>

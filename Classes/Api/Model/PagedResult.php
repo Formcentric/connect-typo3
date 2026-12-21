@@ -13,6 +13,7 @@ final class PagedResult
 {
     /**
      * @param list<T> $content
+     * @param int $excluded Items of this page left out of the content, still counted in the total.
      */
     public function __construct(
         public readonly array $content,
@@ -20,6 +21,7 @@ final class PagedResult
         public readonly int $totalPages,
         public readonly int $number,
         public readonly int $size,
+        public readonly int $excluded = 0,
     ) {}
 
     /**

@@ -13,6 +13,10 @@
                         <strong><f:translate key="notice.noEmbed.title" extensionName="FormcentricConnect" /></strong>
                         <p><f:translate key="notice.noEmbed.text" extensionName="FormcentricConnect" /></p>
                     </f:then>
+                    <f:else if="{form.reason} == 'not_found'">
+                        <strong><f:translate key="notice.notFound.title" extensionName="FormcentricConnect" /></strong>
+                        <p><f:translate key="notice.notFound.text" extensionName="FormcentricConnect" /></p>
+                    </f:else>
                     <f:else>
                         <strong><f:translate key="notice.unpublished.title" extensionName="FormcentricConnect" /></strong>
                         <p><f:translate key="notice.unpublished.text" extensionName="FormcentricConnect" /></p>

@@ -17,6 +17,7 @@ use Formcentric\Connect\Tests\Unit\MemoryCacheTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -63,12 +64,18 @@ final class FormcentricConnectServiceTest extends UnitTestCase
     }
 
     #[Test]
-    public function missingFormIsCachedAndReturnsNull(): void
+    public function missingFormIsCachedAndReported(): void
     {
         $this->client->expects(self::once())->method('getFormById')->willThrowException(new NotFoundException('missing'));
 
-        self::assertNull($this->service->getFormByIdCached($this->settings, 'f1'));
-        self::assertNull($this->service->getFormByIdCached($this->settings, 'f1'));
+        foreach ([1, 2] as $attempt) {
+            try {
+                $this->service->getFormByIdCached($this->settings, 'f1');
+                self::fail('a deleted form must not look like an unreachable API, attempt ' . $attempt);
+            } catch (NotFoundException) {
+                // expected
+            }
+        }
     }
 
     #[Test]
@@ -116,11 +123,12 @@ final class FormcentricConnectServiceTest extends UnitTestCase
         $result = $this->service->getForms($this->settings, '', '', 0, '', null);
 
         self::assertSame(['f1'], array_map(static fn(Form $form): string => $form->formId, $result->content));
-        self::assertSame(1, $result->totalElements);
+        self::assertSame(2, $result->totalElements, 'the total keeps counting the forms left out');
+        self::assertSame(1, $result->excluded);
     }
 
     #[Test]
-    public function failingEmbedLookupKeepsTheLoadedForm(): void
+    public function failingEmbedLookupKeepsTheLoadedFormAndTheStoredEmbed(): void
     {
         $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1', 'published' => false]));
         $this->client->method('getEmbedById')->willThrowException(new ApiException('bad request'));
@@ -129,7 +137,136 @@ final class FormcentricConnectServiceTest extends UnitTestCase
 
         self::assertNotNull($form);
         self::assertFalse($form->published);
-        self::assertSame('embed-1', $form->resolveEmbed('embed-2')?->embedId);
+        self::assertSame('embed-2', $form->resolveEmbed('embed-2')?->embedId, 'a failed request does not change the design');
+    }
+
+    #[Test]
+    public function failingStoredEmbedLookupKeepsTheStoredEmbed(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->client->method('getEmbedById')->willReturnCallback(
+            static fn(ApiSettings $settings, string $embedId): Embed => $embedId === 'embed-default'
+                ? new Embed('embed-default', 'Kontakt', 'parent-1', '', 'design-1', [], ['de' => true])
+                : throw new ApiException('timeout')
+        );
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1', 'embed-dark');
+
+        self::assertSame('embed-dark', $form?->resolveEmbed('embed-dark')?->embedId);
+    }
+
+    #[Test]
+    public function incompleteResultIsCachedBriefly(): void
+    {
+        $lifetimes = [];
+        $cache = $this->createMock(FrontendInterface::class);
+        $cache->method('get')->willReturn(false);
+        $cache->method('set')->willReturnCallback(
+            static function (string $identifier, mixed $data, array $tags = [], ?int $lifetime = null) use (&$lifetimes): void {
+                $lifetimes[] = $lifetime;
+            }
+        );
+        $cacheManager = $this->createMock(CacheManager::class);
+        $cacheManager->method('getCache')->willReturn($cache);
+        $service = new FormcentricConnectService($this->client, $this->createMock(SettingsResolver::class), $cacheManager);
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']));
+        $this->client->method('getEmbedById')->willReturnCallback(
+            static fn(ApiSettings $settings, string $embedId): Embed => $embedId === 'embed-1'
+                ? new Embed('embed-1', 'Kontakt', 'parent-1', '', '', [], [])
+                : throw new ApiException('timeout')
+        );
+
+        $service->getFormByIdCached($this->settings, 'f1', 'embed-1');
+        $service->getFormByIdCached($this->settings, 'f1', 'embed-2');
+
+        self::assertSame([300, 60], $lifetimes, 'a result with an embed that could not be loaded is renewed soon');
+    }
+
+    #[Test]
+    public function failingDefaultEmbedLookupKeepsTheValidStoredEmbed(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->client->method('getEmbedById')->willReturnCallback(
+            static fn(ApiSettings $settings, string $embedId): Embed => $embedId === 'embed-dark'
+                ? new Embed('embed-dark', 'Kontakt dunkel', 'parent-1', '', 'design-2', [], ['de' => true])
+                : throw new ApiException('timeout')
+        );
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1', 'embed-dark');
+
+        self::assertSame('Kontakt dunkel', $form?->resolveEmbed('embed-dark')?->label);
+    }
+
+    #[Test]
+    public function embedsWithoutParentAreNotAttachedToOtherForms(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->stubEmbeds(
+            new Embed('embed-default', 'Kontakt', '', '', '', [], []),
+            new Embed('embed-stray', 'Fremd', '', '', '', [], []),
+        );
+
+        $form = $this->service->getFormById($this->settings, 'f1');
+
+        self::assertCount(1, $form->embeds);
+        self::assertSame('embed-default', $form->embeds[0]->embedId);
+    }
+
+    #[Test]
+    public function storedEmbedWithoutParentIsNotAttached(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->stubEmbedsById(
+            new Embed('embed-default', 'Kontakt', '', '', '', [], []),
+            new Embed('embed-stray', 'Fremd', '', '', '', [], []),
+        );
+
+        $form = $this->service->getFormByIdCached($this->settings, 'f1', 'embed-stray');
+
+        self::assertSame('embed-default', $form?->resolveEmbed('embed-stray')?->embedId);
+    }
+
+    #[Test]
+    public function missingPageOfEmbedsKeepsTheEmbedsLoadedBefore(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-1']));
+        $this->client->method('getEmbeds')->willReturnCallback(
+            static fn(ApiSettings $settings, string $search = '', string $parentId = '', int $page = 0): PagedResult => $page === 0
+                ? new PagedResult([new Embed('embed-1', 'Kontakt', 'parent-1', '', '', [], [])], 200, 2, 0, 100)
+                : throw new NotFoundException('past the last page')
+        );
+
+        $form = $this->service->getFormById($this->settings, 'f1');
+
+        self::assertSame('parent-1', $form->parentId);
+    }
+
+    #[Test]
+    public function detailLoadsAStoredEmbedMissingFromTheListing(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->stubEmbeds(new Embed('embed-default', 'Kontakt', 'parent-1', '', '', [], []));
+        $this->stubEmbedsById(
+            new Embed('embed-new', 'Neu', 'parent-1', '', 'design-2', [], []),
+            new Embed('embed-other', 'Anders', 'parent-2', '', '', [], []),
+        );
+
+        $form = $this->service->getFormById($this->settings, 'f1', 'embed-new');
+        self::assertSame('Neu', $form->findEmbed('embed-new')?->label, 'an embed newer than the cached listing is found');
+
+        self::assertNull($this->service->getFormById($this->settings, 'f1', 'embed-other')->findEmbed('embed-other'));
+        self::assertNull($this->service->getFormById($this->settings, 'f1', 'embed-gone')->findEmbed('embed-gone'));
+    }
+
+    #[Test]
+    public function detailReportsAStoredEmbedThatCannotBeLoaded(): void
+    {
+        $this->client->method('getFormById')->willReturn(Form::fromArray(['formId' => 'f1', 'embedId' => 'embed-default']));
+        $this->stubEmbeds(new Embed('embed-default', 'Kontakt', 'parent-1', '', '', [], []));
+        $this->client->method('getEmbedById')->willThrowException(new ApiException('timeout'));
+
+        $this->expectException(ApiException::class);
+        $this->service->getFormById($this->settings, 'f1', 'embed-dark');
     }
 
     #[Test]

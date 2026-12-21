@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Formcentric\Connect\Preview;
 
+use Formcentric\Connect\Api\NotFoundException;
 use Formcentric\Connect\Backend\FormPresenter;
 use Formcentric\Connect\Service\FormcentricConnectService;
 use TYPO3\CMS\Backend\Preview\StandardContentPreviewRenderer;
@@ -31,7 +32,12 @@ final class FormPreviewRenderer extends StandardContentPreviewRenderer
         }
 
         $settings = $this->service->settingsForPage((int)($record['pid'] ?? 0));
-        $form = $this->service->getFormByIdCached($settings, $formId, $storedEmbedId);
+        try {
+            $form = $this->service->getFormByIdCached($settings, $formId, $storedEmbedId);
+        } catch (NotFoundException) {
+            return '<p><strong>' . htmlspecialchars($storedName) . '</strong></p>'
+                . '<p class="text-warning">' . htmlspecialchars($this->translate('selector.notFound')) . '</p>';
+        }
         if ($form === null) {
             return '<p><strong>' . htmlspecialchars($storedName) . '</strong></p>'
                 . '<p class="text-body-secondary">' . htmlspecialchars($this->translate('preview.unavailable')) . '</p>';
