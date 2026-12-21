@@ -317,7 +317,7 @@ class FormSelector {
     const editorUrl = form.editorUrl ?? `${this.editorUrl}forms/all/${encodeURIComponent(form.formId)}/create`;
     let message = '';
     if (form.error) {
-      message = `<p class="text-danger">${escapeHtml(form.error)}</p>`;
+      message = `<p class="formcentric-connect-selector__message--error">${escapeHtml(form.error)}</p>`;
     } else if (embed === null) {
       message = `<p class="formcentric-connect-selector__message--warning">${escapeHtml(this.t('selector.noEmbed'))}</p>`;
     } else if (embedFallback) {

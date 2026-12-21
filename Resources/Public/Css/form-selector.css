@@ -33,7 +33,7 @@
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 4px 24px;
-    margin: 0 0 8px;
+    margin: 0 0 12px;
 }
 
 .formcentric-connect-selector__details dt {
@@ -124,12 +124,19 @@
     padding: 12px;
 }
 
-.formcentric-connect-selector__message--warning {
+.formcentric-connect-selector__message--warning,
+.formcentric-connect-selector__message--error {
     margin: 0 0 12px;
     padding: 8px 12px;
     border-left: 4px solid var(--typo3-state-warning-border-color, #dba617);
     background: var(--typo3-state-warning-bg, #fdf6e3);
     color: var(--typo3-state-warning-color, #232429);
+}
+
+.formcentric-connect-selector__message--error {
+    border-left-color: var(--typo3-state-danger-border-color, #c83c3c);
+    background: var(--typo3-state-danger-bg, #fbeceb);
+    color: var(--typo3-state-danger-color, #232429);
 }
 
 .formcentric-connect-selector__item-separator {
