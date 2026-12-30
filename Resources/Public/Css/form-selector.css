@@ -95,6 +95,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    min-height: 52px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--typo3-component-border-color, #e0e0e0);
 }
@@ -103,23 +104,36 @@
     border-bottom: 0;
 }
 
+/* the selected entry uses the active colors of TYPO3, text included, so it keeps its contrast */
 .formcentric-connect-selector__item--active {
-    background: var(--typo3-component-active-bg, #e8f1fb);
+    background: var(--typo3-component-active-bg, #0078e6);
+    color: var(--typo3-component-active-color, #fff);
 }
 
 .formcentric-connect-selector__item-main {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
     min-width: 0;
 }
 
 .formcentric-connect-selector__item-name {
     font-weight: 600;
+    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
 .formcentric-connect-selector__item-meta {
     font-size: 0.85em;
+    line-height: 1.3;
     color: var(--typo3-text-color-secondary, #6c757d);
+}
+
+.formcentric-connect-selector__item--active .formcentric-connect-selector__item-meta {
+    color: inherit;
+    opacity: 0.85;
 }
 
 .formcentric-connect-selector__footer {
